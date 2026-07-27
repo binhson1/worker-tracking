@@ -1,0 +1,752 @@
+{
+  "meta": {
+    "siteName": "NEXUS Forge Plant A",
+    "siteCode": "NF-A-01",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "generatedAt": "2026-07-24T08:00:00+07:00",
+    "simulationIntervalMs": 7000
+  },
+  "shifts": [
+    {
+      "id": "shift-morning",
+      "name": "Ca Sáng",
+      "start": "06:00",
+      "end": "14:00",
+      "expectedHeadcount": 120
+    },
+    {
+      "id": "shift-afternoon",
+      "name": "Ca Chiều",
+      "start": "14:00",
+      "end": "22:00",
+      "expectedHeadcount": 110
+    },
+    {
+      "id": "shift-night",
+      "name": "Ca Đêm",
+      "start": "22:00",
+      "end": "06:00",
+      "expectedHeadcount": 70
+    }
+  ],
+  "floors": [
+    {
+      "id": "floor-1",
+      "name": "Tầng 1 — Assembly",
+      "level": 1,
+      "zones": ["zone-a1", "zone-a2", "zone-a3"]
+    },
+    {
+      "id": "floor-2",
+      "name": "Tầng 2 — Packaging",
+      "level": 2,
+      "zones": ["zone-b1", "zone-b2"]
+    },
+    {
+      "id": "floor-3",
+      "name": "Tầng 3 — QC & Storage",
+      "level": 3,
+      "zones": ["zone-c1", "zone-c2", "zone-c3"]
+    }
+  ],
+  "zones": [
+    {
+      "id": "zone-a1",
+      "name": "Line Alpha",
+      "floorId": "floor-1",
+      "capacity": 28,
+      "cameraIds": ["camera_1"],
+      "grid": [0, 0]
+    },
+    {
+      "id": "zone-a2",
+      "name": "Line Beta",
+      "floorId": "floor-1",
+      "capacity": 32,
+      "cameraIds": ["camera_2"],
+      "grid": [0, 1]
+    },
+    {
+      "id": "zone-a3",
+      "name": "Welding Bay",
+      "floorId": "floor-1",
+      "capacity": 18,
+      "cameraIds": ["camera_3"],
+      "grid": [0, 2]
+    },
+    {
+      "id": "zone-b1",
+      "name": "Pack Cell East",
+      "floorId": "floor-2",
+      "capacity": 24,
+      "cameraIds": ["camera_4"],
+      "grid": [1, 0]
+    },
+    {
+      "id": "zone-b2",
+      "name": "Pack Cell West",
+      "floorId": "floor-2",
+      "capacity": 22,
+      "cameraIds": ["camera_5"],
+      "grid": [1, 1]
+    },
+    {
+      "id": "zone-c1",
+      "name": "QC Lab",
+      "floorId": "floor-3",
+      "capacity": 14,
+      "cameraIds": ["camera_6"],
+      "grid": [2, 0]
+    },
+    {
+      "id": "zone-c2",
+      "name": "Cold Storage",
+      "floorId": "floor-3",
+      "capacity": 12,
+      "cameraIds": ["camera_7"],
+      "grid": [2, 1]
+    },
+    {
+      "id": "zone-c3",
+      "name": "Dock Staging",
+      "floorId": "floor-3",
+      "capacity": 20,
+      "cameraIds": ["camera_8"],
+      "grid": [2, 2]
+    }
+  ],
+  "workers": [
+    {
+      "id": "W-1001",
+      "name": "Nguyễn Văn An",
+      "role": "Assembler",
+      "zoneId": "zone-a1",
+      "floorId": "floor-1",
+      "status": "present",
+      "shiftId": "shift-morning",
+      "hoursToday": 5.2,
+      "productivityScore": 92,
+      "ppeCompliant": true,
+      "lastSeenAt": "2026-07-24T11:02:11+07:00"
+    },
+    {
+      "id": "W-1002",
+      "name": "Trần Thị Bình",
+      "role": "Assembler",
+      "zoneId": "zone-a1",
+      "floorId": "floor-1",
+      "status": "present",
+      "shiftId": "shift-morning",
+      "hoursToday": 5.1,
+      "productivityScore": 88,
+      "ppeCompliant": true,
+      "lastSeenAt": "2026-07-24T11:01:44+07:00"
+    },
+    {
+      "id": "W-1003",
+      "name": "Lê Minh Cường",
+      "role": "Welder",
+      "zoneId": "zone-a3",
+      "floorId": "floor-1",
+      "status": "present",
+      "shiftId": "shift-morning",
+      "hoursToday": 4.9,
+      "productivityScore": 85,
+      "ppeCompliant": false,
+      "lastSeenAt": "2026-07-24T11:00:02+07:00"
+    },
+    {
+      "id": "W-1004",
+      "name": "Phạm Thu Dung",
+      "role": "Packer",
+      "zoneId": "zone-b1",
+      "floorId": "floor-2",
+      "status": "present",
+      "shiftId": "shift-morning",
+      "hoursToday": 5.0,
+      "productivityScore": 91,
+      "ppeCompliant": true,
+      "lastSeenAt": "2026-07-24T11:02:55+07:00"
+    },
+    {
+      "id": "W-1005",
+      "name": "Hoàng Đức Em",
+      "role": "Packer",
+      "zoneId": "zone-b2",
+      "floorId": "floor-2",
+      "status": "break",
+      "shiftId": "shift-morning",
+      "hoursToday": 4.2,
+      "productivityScore": 79,
+      "ppeCompliant": true,
+      "lastSeenAt": "2026-07-24T10:45:00+07:00"
+    },
+    {
+      "id": "W-1006",
+      "name": "Vũ Hải Phong",
+      "role": "QC Inspector",
+      "zoneId": "zone-c1",
+      "floorId": "floor-3",
+      "status": "present",
+      "shiftId": "shift-morning",
+      "hoursToday": 5.3,
+      "productivityScore": 95,
+      "ppeCompliant": true,
+      "lastSeenAt": "2026-07-24T11:03:10+07:00"
+    },
+    {
+      "id": "W-1007",
+      "name": "Đỗ Lan Hương",
+      "role": "Assembler",
+      "zoneId": "zone-a2",
+      "floorId": "floor-1",
+      "status": "present",
+      "shiftId": "shift-morning",
+      "hoursToday": 5.1,
+      "productivityScore": 87,
+      "ppeCompliant": true,
+      "lastSeenAt": "2026-07-24T11:01:18+07:00"
+    },
+    {
+      "id": "W-1008",
+      "name": "Bùi Quốc Khánh",
+      "role": "Forklift",
+      "zoneId": "zone-c3",
+      "floorId": "floor-3",
+      "status": "present",
+      "shiftId": "shift-morning",
+      "hoursToday": 4.8,
+      "productivityScore": 82,
+      "ppeCompliant": true,
+      "lastSeenAt": "2026-07-24T11:00:41+07:00"
+    },
+    {
+      "id": "W-1009",
+      "name": "Ngô Thanh Mai",
+      "role": "Assembler",
+      "zoneId": "zone-a2",
+      "floorId": "floor-1",
+      "status": "on_leave",
+      "shiftId": "shift-morning",
+      "hoursToday": 0,
+      "productivityScore": 0,
+      "ppeCompliant": true,
+      "lastSeenAt": "2026-07-23T14:00:00+07:00"
+    },
+    {
+      "id": "W-1010",
+      "name": "Trịnh Văn Nam",
+      "role": "Welder",
+      "zoneId": "zone-a3",
+      "floorId": "floor-1",
+      "status": "absent",
+      "shiftId": "shift-morning",
+      "hoursToday": 0,
+      "productivityScore": 0,
+      "ppeCompliant": false,
+      "lastSeenAt": "2026-07-22T13:20:00+07:00"
+    },
+    {
+      "id": "W-1011",
+      "name": "Lý Bảo Ngọc",
+      "role": "Packer",
+      "zoneId": "zone-b1",
+      "floorId": "floor-2",
+      "status": "present",
+      "shiftId": "shift-morning",
+      "hoursToday": 5.0,
+      "productivityScore": 90,
+      "ppeCompliant": true,
+      "lastSeenAt": "2026-07-24T11:02:22+07:00"
+    },
+    {
+      "id": "W-1012",
+      "name": "Đặng Minh Quân",
+      "role": "Storage",
+      "zoneId": "zone-c2",
+      "floorId": "floor-3",
+      "status": "present",
+      "shiftId": "shift-morning",
+      "hoursToday": 4.7,
+      "productivityScore": 84,
+      "ppeCompliant": true,
+      "lastSeenAt": "2026-07-24T10:58:33+07:00"
+    },
+    {
+      "id": "W-1013",
+      "name": "Phan Thị Rạng",
+      "role": "Assembler",
+      "zoneId": "zone-a1",
+      "floorId": "floor-1",
+      "status": "present",
+      "shiftId": "shift-morning",
+      "hoursToday": 5.2,
+      "productivityScore": 93,
+      "ppeCompliant": true,
+      "lastSeenAt": "2026-07-24T11:03:01+07:00"
+    },
+    {
+      "id": "W-1014",
+      "name": "Chu Nhật Sơn",
+      "role": "Assembler",
+      "zoneId": "zone-a2",
+      "floorId": "floor-1",
+      "status": "absent",
+      "shiftId": "shift-morning",
+      "hoursToday": 0,
+      "productivityScore": 0,
+      "ppeCompliant": false,
+      "lastSeenAt": "2026-07-21T09:00:00+07:00"
+    },
+    {
+      "id": "W-1015",
+      "name": "Mai Thị Tâm",
+      "role": "QC Inspector",
+      "zoneId": "zone-c1",
+      "floorId": "floor-3",
+      "status": "present",
+      "shiftId": "shift-morning",
+      "hoursToday": 5.4,
+      "productivityScore": 96,
+      "ppeCompliant": true,
+      "lastSeenAt": "2026-07-24T11:03:40+07:00"
+    },
+    {
+      "id": "W-1016",
+      "name": "Hà Văn Uy",
+      "role": "Packer",
+      "zoneId": "zone-b2",
+      "floorId": "floor-2",
+      "status": "present",
+      "shiftId": "shift-morning",
+      "hoursToday": 4.9,
+      "productivityScore": 86,
+      "ppeCompliant": false,
+      "lastSeenAt": "2026-07-24T11:01:05+07:00"
+    },
+    {
+      "id": "W-1017",
+      "name": "Tạ Kim Vân",
+      "role": "Assembler",
+      "zoneId": "zone-a1",
+      "floorId": "floor-1",
+      "status": "on_leave",
+      "shiftId": "shift-morning",
+      "hoursToday": 0,
+      "productivityScore": 0,
+      "ppeCompliant": true,
+      "lastSeenAt": "2026-07-20T16:00:00+07:00"
+    },
+    {
+      "id": "W-1018",
+      "name": "Lương Đức Xuân",
+      "role": "Forklift",
+      "zoneId": "zone-c3",
+      "floorId": "floor-3",
+      "status": "present",
+      "shiftId": "shift-morning",
+      "hoursToday": 5.0,
+      "productivityScore": 81,
+      "ppeCompliant": true,
+      "lastSeenAt": "2026-07-24T11:00:19+07:00"
+    },
+    {
+      "id": "W-1019",
+      "name": "Kiều Anh Yến",
+      "role": "Packer",
+      "zoneId": "zone-b1",
+      "floorId": "floor-2",
+      "status": "break",
+      "shiftId": "shift-morning",
+      "hoursToday": 3.8,
+      "productivityScore": 77,
+      "ppeCompliant": true,
+      "lastSeenAt": "2026-07-24T10:40:00+07:00"
+    },
+    {
+      "id": "W-1020",
+      "name": "Ông Nhật Anh",
+      "role": "Welder",
+      "zoneId": "zone-a3",
+      "floorId": "floor-1",
+      "status": "present",
+      "shiftId": "shift-morning",
+      "hoursToday": 5.1,
+      "productivityScore": 89,
+      "ppeCompliant": true,
+      "lastSeenAt": "2026-07-24T11:02:48+07:00"
+    }
+  ],
+  "incidents": [
+    {
+      "id": "INC-2401",
+      "severity": "medium",
+      "category": "PPE Violation",
+      "zoneId": "zone-a3",
+      "floorId": "floor-1",
+      "description": "Thiếu mũ bảo hộ tại Welding Bay — track #3",
+      "occurredAt": "2026-07-24T09:18:00+07:00",
+      "resolved": false
+    },
+    {
+      "id": "INC-2402",
+      "severity": "low",
+      "category": "Near Miss",
+      "zoneId": "zone-c3",
+      "floorId": "floor-3",
+      "description": "Xe nâng đi sát lối đi người — tốc độ vượt ngưỡng",
+      "occurredAt": "2026-07-24T10:05:00+07:00",
+      "resolved": true
+    },
+    {
+      "id": "INC-2403",
+      "severity": "high",
+      "category": "Slip / Fall",
+      "zoneId": "zone-b2",
+      "floorId": "floor-2",
+      "description": "Sàn ướt gần Pack Cell West — đã khóa khu vực",
+      "occurredAt": "2026-07-24T07:42:00+07:00",
+      "resolved": true
+    },
+    {
+      "id": "INC-2301",
+      "severity": "critical",
+      "category": "Equipment",
+      "zoneId": "zone-a2",
+      "floorId": "floor-1",
+      "description": "Dừng khẩn cấp Line Beta — cảm biến kẹt vật liệu",
+      "occurredAt": "2026-07-12T15:20:00+07:00",
+      "resolved": true
+    },
+    {
+      "id": "INC-2302",
+      "severity": "medium",
+      "category": "PPE Violation",
+      "zoneId": "zone-b1",
+      "floorId": "floor-2",
+      "description": "Thiếu găng tay trong khu vực đóng gói",
+      "occurredAt": "2026-07-08T11:11:00+07:00",
+      "resolved": true
+    },
+    {
+      "id": "INC-2303",
+      "severity": "low",
+      "category": "Access",
+      "zoneId": "zone-c2",
+      "floorId": "floor-3",
+      "description": "Ra vào Cold Storage ngoài khung giờ đăng ký",
+      "occurredAt": "2026-07-03T22:40:00+07:00",
+      "resolved": true
+    }
+  ],
+  "hourlyMetrics": [
+    { "hour": "06:00", "present": 42, "productivity": 61, "safetyRate": 94, "incidents": 0 },
+    { "hour": "07:00", "present": 88, "productivity": 74, "safetyRate": 95, "incidents": 1 },
+    { "hour": "08:00", "present": 108, "productivity": 82, "safetyRate": 96, "incidents": 0 },
+    { "hour": "09:00", "present": 112, "productivity": 88, "safetyRate": 93, "incidents": 1 },
+    { "hour": "10:00", "present": 110, "productivity": 91, "safetyRate": 95, "incidents": 1 },
+    { "hour": "11:00", "present": 105, "productivity": 89, "safetyRate": 94, "incidents": 0 },
+    { "hour": "12:00", "present": 78, "productivity": 68, "safetyRate": 97, "incidents": 0 },
+    { "hour": "13:00", "present": 102, "productivity": 86, "safetyRate": 96, "incidents": 0 }
+  ],
+  "dailyTrends": [
+    {
+      "date": "2026-07-17",
+      "present": 108,
+      "absent": 8,
+      "onLeave": 4,
+      "productivity": 84,
+      "safetyRate": 95,
+      "incidents": 2,
+      "avgHours": 7.6
+    },
+    {
+      "date": "2026-07-18",
+      "present": 112,
+      "absent": 5,
+      "onLeave": 3,
+      "productivity": 87,
+      "safetyRate": 96,
+      "incidents": 1,
+      "avgHours": 7.8
+    },
+    {
+      "date": "2026-07-19",
+      "present": 101,
+      "absent": 12,
+      "onLeave": 7,
+      "productivity": 79,
+      "safetyRate": 92,
+      "incidents": 3,
+      "avgHours": 7.2
+    },
+    {
+      "date": "2026-07-20",
+      "present": 115,
+      "absent": 3,
+      "onLeave": 2,
+      "productivity": 90,
+      "safetyRate": 97,
+      "incidents": 0,
+      "avgHours": 7.9
+    },
+    {
+      "date": "2026-07-21",
+      "present": 109,
+      "absent": 7,
+      "onLeave": 4,
+      "productivity": 85,
+      "safetyRate": 94,
+      "incidents": 2,
+      "avgHours": 7.5
+    },
+    {
+      "date": "2026-07-22",
+      "present": 106,
+      "absent": 9,
+      "onLeave": 5,
+      "productivity": 83,
+      "safetyRate": 93,
+      "incidents": 1,
+      "avgHours": 7.4
+    },
+    {
+      "date": "2026-07-23",
+      "present": 111,
+      "absent": 6,
+      "onLeave": 3,
+      "productivity": 88,
+      "safetyRate": 95,
+      "incidents": 1,
+      "avgHours": 7.7
+    },
+    {
+      "date": "2026-07-24",
+      "present": 105,
+      "absent": 8,
+      "onLeave": 5,
+      "productivity": 87,
+      "safetyRate": 94,
+      "incidents": 3,
+      "avgHours": 4.9
+    }
+  ],
+  "sampleFrames": [
+    {
+      "type": "frame",
+      "camera_id": "camera_1",
+      "occupancy": 2,
+      "coordinate_frame": "world",
+      "pose_position": {
+        "1": [1.076, 0.0, 0.059],
+        "6": [2.545, 0.0, 1.282]
+      },
+      "tracks": {
+        "1": {
+          "raw_center": [1323, 1079],
+          "center": [1323, 1079],
+          "bbox": [998, 627, 1648, 1079],
+          "ankles": [null, null],
+          "feet_source": "bbox",
+          "z_cam": 3.504,
+          "world_point": [1.076, 0.0, 0.059],
+          "camera_point": [1.093, 1.403, 3.504]
+        },
+        "6": {
+          "raw_center": [1499, 694],
+          "center": [1499, 694],
+          "bbox": [1331, 326, 1668, 694],
+          "ankles": [null, null],
+          "feet_source": "bbox",
+          "z_cam": 4.808,
+          "world_point": [2.545, 0.0, 1.282],
+          "camera_point": [2.205, 0.556, 4.808]
+        }
+      },
+      "tasks": {
+        "ppe": {
+          "1": {
+            "helmet": {
+              "detected": true,
+              "name": "helmet",
+              "part": "head",
+              "conf": 0.91,
+              "bbox": [740, 420, 820, 510],
+              "anchor": [750, 500],
+              "colors": [{ "hex": "#E8E8E8", "ratio": 0.81, "rgb": [232, 232, 232] }],
+              "ignored": false,
+              "ignore_reason": null
+            },
+            "gloves": {
+              "left": {
+                "detected": true,
+                "name": "glove",
+                "part": "left_hand",
+                "conf": 0.84,
+                "bbox": [700, 700, 760, 780],
+                "anchor": [710, 770],
+                "colors": [{ "hex": "#FFCC00", "ratio": 0.7, "rgb": [255, 204, 0] }],
+                "ignored": false,
+                "ignore_reason": null
+              },
+              "right": {
+                "detected": true,
+                "name": "glove",
+                "part": "right_hand",
+                "conf": 0.79,
+                "bbox": [900, 710, 960, 790],
+                "anchor": [910, 780],
+                "colors": [{ "hex": "#FFCC00", "ratio": 0.55, "rgb": [255, 204, 0] }],
+                "ignored": false,
+                "ignore_reason": null
+              },
+              "other": []
+            }
+          },
+          "6": {
+            "helmet": null,
+            "gloves": {
+              "left": {
+                "detected": true,
+                "name": "glove",
+                "part": "left_hand",
+                "conf": 0.72,
+                "bbox": [800, 700, 860, 780],
+                "anchor": [810, 770],
+                "colors": [{ "hex": "#FFAA00", "ratio": 0.65, "rgb": [255, 170, 0] }],
+                "ignored": false,
+                "ignore_reason": null
+              },
+              "right": null,
+              "other": []
+            }
+          }
+        }
+      },
+      "task_status": [
+        "ppe: segment: 3 masks | persons=2 track=[1,6]",
+        "crossing_line: count=0 in=0 out=0 persons=2"
+      ]
+    },
+    {
+      "type": "frame",
+      "camera_id": "camera_3",
+      "occupancy": 3,
+      "coordinate_frame": "world",
+      "pose_position": {
+        "3": [0.4, 0.0, 1.1],
+        "4": [1.8, 0.0, 0.6],
+        "24": [2.2, 0.0, 2.0]
+      },
+      "tracks": {
+        "3": {
+          "raw_center": [400, 800],
+          "center": [400, 800],
+          "bbox": [320, 420, 480, 900],
+          "ankles": [null, null],
+          "feet_source": "bbox",
+          "z_cam": 3.1,
+          "world_point": [0.4, 0.0, 1.1],
+          "camera_point": [0.3, 0.8, 3.1]
+        },
+        "4": {
+          "raw_center": [900, 780],
+          "center": [900, 780],
+          "bbox": [820, 400, 980, 880],
+          "ankles": [null, null],
+          "feet_source": "bbox",
+          "z_cam": 3.4,
+          "world_point": [1.8, 0.0, 0.6],
+          "camera_point": [1.5, 0.7, 3.4]
+        },
+        "24": {
+          "raw_center": [1200, 760],
+          "center": [1200, 760],
+          "bbox": [1100, 380, 1300, 860],
+          "ankles": [null, null],
+          "feet_source": "bbox",
+          "z_cam": 3.8,
+          "world_point": [2.2, 0.0, 2.0],
+          "camera_point": [2.0, 0.6, 3.8]
+        }
+      },
+      "tasks": {
+        "ppe": {
+          "3": {
+            "helmet": null,
+            "gloves": { "left": null, "right": null, "other": [] }
+          },
+          "4": {
+            "helmet": {
+              "detected": true,
+              "name": "helmet",
+              "part": "head",
+              "conf": 0.88,
+              "bbox": [840, 410, 910, 490],
+              "anchor": [850, 480],
+              "colors": [{ "hex": "#DDDDDD", "ratio": 0.76, "rgb": [221, 221, 221] }],
+              "ignored": false,
+              "ignore_reason": null
+            },
+            "gloves": {
+              "left": {
+                "detected": true,
+                "name": "glove",
+                "part": "left_hand",
+                "conf": 0.8,
+                "bbox": [820, 680, 870, 750],
+                "anchor": [830, 740],
+                "colors": [{ "hex": "#FFCC00", "ratio": 0.68, "rgb": [255, 204, 0] }],
+                "ignored": false,
+                "ignore_reason": null
+              },
+              "right": {
+                "detected": true,
+                "name": "glove",
+                "part": "right_hand",
+                "conf": 0.77,
+                "bbox": [930, 690, 980, 760],
+                "anchor": [940, 750],
+                "colors": [{ "hex": "#FFAA00", "ratio": 0.61, "rgb": [255, 170, 0] }],
+                "ignored": false,
+                "ignore_reason": null
+              },
+              "other": []
+            }
+          },
+          "24": {
+            "helmet": {
+              "detected": true,
+              "name": "helmet",
+              "part": "head",
+              "conf": 0.85,
+              "bbox": [1140, 390, 1210, 470],
+              "anchor": [1150, 460],
+              "colors": [{ "hex": "#EEEEEE", "ratio": 0.8, "rgb": [238, 238, 238] }],
+              "ignored": false,
+              "ignore_reason": null
+            },
+            "gloves": {
+              "left": null,
+              "right": {
+                "detected": true,
+                "name": "glove",
+                "part": "right_hand",
+                "conf": 0.7,
+                "bbox": [1220, 670, 1270, 740],
+                "anchor": [1230, 730],
+                "colors": [{ "hex": "#FFCC00", "ratio": 0.6, "rgb": [255, 204, 0] }],
+                "ignored": false,
+                "ignore_reason": null
+              },
+              "other": []
+            }
+          }
+        }
+      },
+      "task_status": [
+        "ppe: segment: 5 masks | persons=3 track=[3,24,4] | No-Helmet:0.79"
+      ]
+    }
+  ]
+}

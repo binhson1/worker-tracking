@@ -1,0 +1,68 @@
+{
+  "type": "frame",
+  "camera_id": "camera_1",
+  "occupancy": 2,
+  "coordinate_frame": "world",
+  "pose_position": {
+    "1": [1.0764788014866258, 0.0, 0.05881664900405523],
+    "6": [2.544977223706609, 0.0, 1.2820671016764882]
+  },
+  "tracks": {
+    "1": {
+      "raw_center": [1323, 1079],
+      "center": [1323, 1079],
+      "bbox": [998, 627, 1648, 1079],
+      "ankles": [null, null],
+      "feet_source": "bbox",
+      "z_cam": 3.504433012465931,
+      "world_point": [1.0764788014866258, 0.0, 0.05881664900405523],
+      "camera_point": [
+        1.0927046483099716, 1.4027018768409636, 3.504433012465931
+      ]
+    },
+    "6": {
+      "raw_center": [1499, 694],
+      "center": [1499, 694],
+      "bbox": [1331, 326, 1668, 694],
+      "ankles": [null, null],
+      "feet_source": "bbox",
+      "z_cam": 4.808135331121921,
+      "world_point": [2.544977223706609, 0.0, 1.2820671016764882],
+      "camera_point": [
+        2.2049157718849433, 0.5564300724229116, 4.808135331121921
+      ]
+    }
+  },
+  "tasks": {
+    "ppe": {
+      "3": {
+        "helmet": null,
+        "gloves": {
+          "left": null,
+          "right": null,
+          "other": []
+        }
+      },
+      "4": {
+        "helmet": null,
+        "gloves": {
+          "left": null,
+          "right": null,
+          "other": []
+        }
+      },
+      "24": {
+        "helmet": null,
+        "gloves": {
+          "left": null,
+          "right": null,
+          "other": []
+        }
+      }
+    }
+  },
+  "task_status": [
+    "ppe: segment: 8 masks | persons=3 track=[3,24,4] | No-Gloves:0.86, No-Gloves:0.84, No-Helmet:0.79, No-Helmet:0.75, No-Helmet:0.70, No-Gloves:0.70",
+    "crossing_line: count=0 in=0 out=0 persons=2"
+  ]
+}

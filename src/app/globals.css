@@ -1,26 +1,127 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-sans-embed), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-embed), ui-monospace, monospace;
+  --color-cyan-glow: #22d3ee;
+  --color-magenta-glow: #e879f9;
+  --color-violet-glow: #a78bfa;
+  --color-emerald-glow: #34d399;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  --background: #030712;
+  --foreground: #e2e8f0;
+  --radius: 0.75rem;
+}
+
+* {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+html,
+body {
+  height: 100%;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  overflow: hidden;
+}
+
+/* Glass panels */
+.glass-panel {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 10px 40px rgba(0, 0, 0, 0.35);
+}
+
+.glass-panel::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(34, 211, 238, 0.04),
+    transparent 40%,
+    rgba(168, 85, 247, 0.03)
+  );
+}
+
+/* Holographic grid */
+.holo-grid {
+  background-image:
+    linear-gradient(rgba(34, 211, 238, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 211, 238, 0.12) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+}
+
+/* Scanlines */
+.scanlines {
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.04) 0px,
+    rgba(255, 255, 255, 0.04) 1px,
+    transparent 2px,
+    transparent 4px
+  );
+  animation: scan-drift 8s linear infinite;
+}
+
+@keyframes scan-drift {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(4px);
+  }
+}
+
+/* Soft particle field via radial dots */
+.particle-field {
+  background-image:
+    radial-gradient(1px 1px at 20% 30%, rgba(34, 211, 238, 0.7), transparent),
+    radial-gradient(1px 1px at 70% 20%, rgba(232, 121, 249, 0.6), transparent),
+    radial-gradient(1.5px 1.5px at 40% 70%, rgba(167, 139, 250, 0.55), transparent),
+    radial-gradient(1px 1px at 85% 60%, rgba(52, 211, 153, 0.55), transparent),
+    radial-gradient(1px 1px at 10% 80%, rgba(34, 211, 238, 0.45), transparent),
+    radial-gradient(1.5px 1.5px at 55% 45%, rgba(251, 191, 36, 0.35), transparent);
+  background-size: 100% 100%;
+  animation: particle-drift 20s ease-in-out infinite alternate;
+}
+
+@keyframes particle-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.35;
+  }
+  to {
+    transform: translate3d(0, -12px, 0);
+    opacity: 0.55;
+  }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(34, 211, 238, 0.25);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(34, 211, 238, 0.4);
 }

@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# NEXUS Worker Tracking Dashboard
 
-## Getting Started
+Cyber-tech / holographic workforce intelligence console for factory & warehouse labor tracking.
 
-First, run the development server:
+## Stack
+
+- Next.js 15 (App Router) + TypeScript
+- Tailwind CSS 4 + custom glass / neon UI
+- Zustand · Framer Motion · Recharts · Lucide
+- Three.js + R3F (deps installed — **Phase 2**)
+
+## Quick start
 
 ```bash
+cd worker-tracking
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Routes
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Path | Description |
+|------|-------------|
+| `/` | Overview 2D dashboard |
+| `/analytics` | Deep charts by role / floor |
+| `/visualization` | 3D view (placeholder until Phase 2) |
+| `/reports` | Incidents & PPE audit |
 
-## Learn More
+## Data
 
-To learn more about Next.js, take a look at the following resources:
+- Aggregate + sample frames: `data/worker-data.json` (also served at `/data/worker-data.json`)
+- WebSocket frame schema: `CLIENT_PAYLOAD.md`
+- Sample live frame: `web-socket.json`
+- Business rules: `docs/project-requirements.md`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Offline simulation mutates occupancy / productivity / PPE every ~7s.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Phase status
 
-## Deploy on Vercel
+1. **Done — 2D Dashboard** metrics, gauges, donut, bars, heatmap, trends, live camera panel
+2. **Next — 3D Visualization** multi-floor cubes, curved heatmap, particles
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Toggle 2D/3D
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Top-right **3D View / 2D Dash** button, or click a zone on the heatmap / density bars.
