@@ -26,14 +26,22 @@ export function ZoneHeatmap({ floors, zones, workers }: ZoneHeatmapProps) {
   const setSelectedZoneId = useDashboardStore((s) => s.setSelectedZoneId);
   const selectedZoneId = useDashboardStore((s) => s.selectedZoneId);
   const setViewMode = useDashboardStore((s) => s.setViewMode);
+  const liveCameras = useDashboardStore((s) => s.liveCameras);
+  const dataSource = useDashboardStore((s) => s.dataSource);
+  const realtimeEnabled = useDashboardStore((s) => s.realtimeEnabled);
+  const useLiveOccupancy = realtimeEnabled && dataSource === "live" && liveCameras.length > 0;
+
 
   const maxRow = Math.max(...zones.map((z) => z.grid[0]), 0);
   const maxCol = Math.max(...zones.map((z) => z.grid[1]), 0);
+  const occupancyByCamera = new Map(liveCameras.map((c) => [c.cameraId, c.occupancy]));
 
   const cells = zones.map((zone) => {
-    const occupancy = workers.filter(
-      (w) => w.zoneId === zone.id && (w.status === "present" || w.status === "break"),
-    ).length;
+    const occupancy = useLiveOccupancy
+      ? zone.cameraIds.reduce((sum, id) => sum + (occupancyByCamera.get(id) ?? 0), 0)
+      : workers.filter(
+          (w) => w.zoneId === zone.id && (w.status === "present" || w.status === "break"),
+        ).length;
     const ratio = zone.capacity > 0 ? occupancy / zone.capacity : 0;
     const floor = floors.find((f) => f.id === zone.floorId);
     return { zone, occupancy, ratio, floorName: floor?.name ?? "" };

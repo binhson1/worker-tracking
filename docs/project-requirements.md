@@ -45,9 +45,13 @@
  * - **Productivity**: shift-hour weighted score from hourlyMetrics + worker scores
  * - **Incidents**: filtered by day / month from `incidents[]`
  *
- * ### Realtime simulation
- * When WebSocket is unavailable, the client mutates occupancy / PPE / productivity
- * every `meta.simulationIntervalMs` (5–10s) using `sampleFrames` as seeds.
+ * ### Realtime mode (opt-in)
+ * Default: offline simulation only.
+ * User clicks **Connect realtime** → client connects to `NEXT_PUBLIC_WS_URL`
+ * (default `ws://192.168.1.29:8765`). Auto-reconnect max 5 attempts, then stop.
+ * On `type: "frame"` / legacy `type: "pose"`: update live cameras, PPE, zone density.
+ * When realtime is off / failed: mutate occupancy / PPE / productivity every
+ * `meta.simulationIntervalMs` using `sampleFrames` as seeds.
  *
  * ## Routes
  * | Path | Purpose |
@@ -58,6 +62,8 @@
  * | `/reports` | Incident & compliance reports |
  *
  * ## Phase status
- * - **Phase 1 (current):** Full 2D cyber dashboard + data layer + simulation
- * - **Phase 2 (next):** Multi-floor 3D cubes, curved heatmap, particles
+ * - **Phase 1:** Full 2D cyber dashboard + data layer + simulation
+ * - **Phase 2:** Holographic 3D view at `/visualization` (R3F) — lab room, store floor,
+ *   terrace heatmap from zone density, attendance donut, hourly bars, flow ribbons,
+ *   metrics from `useDashboardStore` (roster + live)
  */

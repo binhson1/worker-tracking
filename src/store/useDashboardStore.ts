@@ -1,8 +1,10 @@
 import { create } from "zustand";
 import { computeMetrics, frameToCameraState, simulateTick } from "@/lib/data-processor";
+import { getWsUrl } from "@/lib/ws-config";
 import type {
   AppRoute,
   DashboardMetrics,
+  DataSourceMode,
   LiveCameraState,
   ViewMode,
   WorkerDataFile,
@@ -21,6 +23,11 @@ interface DashboardState {
   error: string | null;
   lastTickAt: string | null;
   searchQuery: string;
+  dataSource: DataSourceMode;
+  /** User opted into live WebSocket — off by default. */
+  realtimeEnabled: boolean;
+  wsUrl: string;
+  wsError: string | null;
 
   setViewMode: (mode: ViewMode) => void;
   toggleViewMode: () => void;
@@ -29,16 +36,21 @@ interface DashboardState {
   toggleSidebar: () => void;
   setSelectedZoneId: (zoneId: string | null) => void;
   setSearchQuery: (q: string) => void;
+  setDataSource: (mode: DataSourceMode, error?: string | null) => void;
+  enableRealtime: () => void;
+  disableRealtime: () => void;
   loadData: () => Promise<void>;
   applyFrame: (frame: FramePayload) => void;
   tickSimulation: () => void;
 }
 
-const emptyMetricsFallback = null;
+function camerasFromSample(data: WorkerDataFile): LiveCameraState[] {
+  return data.sampleFrames.map(frameToCameraState);
+}
 
 export const useDashboardStore = create<DashboardState>((set, get) => ({
   data: null,
-  metrics: emptyMetricsFallback,
+  metrics: null,
   liveCameras: [],
   selectedZoneId: null,
   viewMode: "2d",
@@ -48,6 +60,10 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
   error: null,
   lastTickAt: null,
   searchQuery: "",
+  dataSource: "simulated",
+  realtimeEnabled: false,
+  wsUrl: getWsUrl(),
+  wsError: null,
 
   setViewMode: (mode) => set({ viewMode: mode }),
   toggleViewMode: () =>
@@ -58,6 +74,28 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
     set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
   setSelectedZoneId: (zoneId) => set({ selectedZoneId: zoneId }),
   setSearchQuery: (q) => set({ searchQuery: q }),
+  setDataSource: (mode, error = null) =>
+    set({ dataSource: mode, wsError: error ?? null }),
+
+  enableRealtime: () =>
+    set({
+      realtimeEnabled: true,
+      dataSource: "connecting",
+      wsError: null,
+    }),
+
+  disableRealtime: () => {
+    const { data } = get();
+    const liveCameras = data ? camerasFromSample(data) : [];
+    set({
+      realtimeEnabled: false,
+      dataSource: "simulated",
+      wsError: null,
+      liveCameras,
+      metrics: data ? computeMetrics(data, liveCameras) : null,
+      lastTickAt: new Date().toISOString(),
+    });
+  },
 
   loadData: async () => {
     set({ loading: true, error: null });
@@ -66,7 +104,7 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = (await res.json()) as WorkerDataFile;
 
-      const liveCameras = data.sampleFrames.map(frameToCameraState);
+      const liveCameras = camerasFromSample(data);
       const metrics = computeMetrics(data, liveCameras);
 
       set({
@@ -74,6 +112,7 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
         liveCameras,
         metrics,
         loading: false,
+        dataSource: get().realtimeEnabled ? get().dataSource : "simulated",
         lastTickAt: new Date().toISOString(),
       });
     } catch (err) {
@@ -83,8 +122,8 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
   },
 
   applyFrame: (frame) => {
-    const { data, liveCameras } = get();
-    if (!data) return;
+    const { data, liveCameras, realtimeEnabled } = get();
+    if (!data || !realtimeEnabled) return;
 
     const nextCam = frameToCameraState(frame);
     const others = liveCameras.filter((c) => c.cameraId !== nextCam.cameraId);
@@ -93,24 +132,29 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
       liveCameras: nextLive,
       metrics: computeMetrics(data, nextLive),
       lastTickAt: new Date().toISOString(),
+      dataSource: "live",
+      wsError: null,
     });
   },
 
   tickSimulation: () => {
-    const { data, liveCameras } = get();
+    const { data, liveCameras, realtimeEnabled, dataSource } = get();
     if (!data) return;
+    // Pause simulation while user is on a live / connecting session
+    if (realtimeEnabled && (dataSource === "live" || dataSource === "connecting")) {
+      return;
+    }
 
     const nextData = simulateTick(data);
-    const nextLive =
-      nextData.sampleFrames.map(frameToCameraState).length > 0
-        ? nextData.sampleFrames.map(frameToCameraState)
-        : liveCameras;
+    const mapped = nextData.sampleFrames.map(frameToCameraState);
+    const nextLive = mapped.length > 0 ? mapped : liveCameras;
 
     set({
       data: nextData,
       liveCameras: nextLive,
       metrics: computeMetrics(nextData, nextLive),
       lastTickAt: new Date().toISOString(),
+      dataSource: "simulated",
     });
   },
 }));

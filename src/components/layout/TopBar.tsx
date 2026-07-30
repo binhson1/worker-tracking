@@ -7,11 +7,29 @@ import {
   LayoutDashboard,
   Search,
   UserRound,
+  Wifi,
+  WifiOff,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { useClock } from "@/hooks/useClock";
+import { cn } from "@/lib/utils";
 import { useDashboardStore } from "@/store/useDashboardStore";
+import type { DataSourceMode } from "@/types/dashboard";
+
+function sourceLabel(mode: DataSourceMode, realtimeEnabled: boolean) {
+  if (!realtimeEnabled && mode === "simulated") return "SIM";
+  switch (mode) {
+    case "live":
+      return "LIVE WS";
+    case "connecting":
+      return "CONNECTING";
+    case "simulated":
+      return "SIM";
+    default:
+      return "OFFLINE";
+  }
+}
 
 export function TopBar() {
   const now = useClock();
@@ -22,6 +40,12 @@ export function TopBar() {
   const setSearchQuery = useDashboardStore((s) => s.setSearchQuery);
   const lastTickAt = useDashboardStore((s) => s.lastTickAt);
   const siteCode = useDashboardStore((s) => s.data?.meta.siteCode ?? "NF-A-01");
+  const dataSource = useDashboardStore((s) => s.dataSource);
+  const realtimeEnabled = useDashboardStore((s) => s.realtimeEnabled);
+  const enableRealtime = useDashboardStore((s) => s.enableRealtime);
+  const disableRealtime = useDashboardStore((s) => s.disableRealtime);
+  const wsUrl = useDashboardStore((s) => s.wsUrl);
+  const wsError = useDashboardStore((s) => s.wsError);
 
   const timeStr = now.toLocaleTimeString("vi-VN", { hour12: false });
   const dateStr = now.toLocaleDateString("vi-VN", {
@@ -31,6 +55,9 @@ export function TopBar() {
     year: "numeric",
   });
 
+  const isLive = dataSource === "live";
+  const isConnecting = dataSource === "connecting";
+
   const onToggle2D3D = () => {
     if (viewMode === "2d") {
       setViewMode("3d");
@@ -39,6 +66,11 @@ export function TopBar() {
       setViewMode("2d");
       router.push("/");
     }
+  };
+
+  const onToggleRealtime = () => {
+    if (realtimeEnabled) disableRealtime();
+    else enableRealtime();
   };
 
   return (
@@ -64,8 +96,27 @@ export function TopBar() {
       </div>
 
       <div className="ml-auto flex items-center gap-2">
-        <div className="hidden items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 font-mono text-[10px] text-slate-400 xl:flex">
-          <span className="text-cyan-300">{siteCode}</span>
+        <div
+          className={cn(
+            "hidden items-center gap-2 rounded-lg border px-2.5 py-1.5 font-mono text-[10px] xl:flex",
+            isLive
+              ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-200"
+              : isConnecting
+                ? "border-amber-400/30 bg-amber-400/10 text-amber-100"
+                : "border-white/10 bg-white/5 text-slate-400",
+          )}
+          title={wsError ? `${wsUrl} — ${wsError}` : wsUrl}
+        >
+          {isLive || isConnecting ? (
+            <Wifi className="h-3 w-3" />
+          ) : (
+            <WifiOff className="h-3 w-3" />
+          )}
+          <span className={cn(isLive && "animate-pulse")}>
+            {sourceLabel(dataSource, realtimeEnabled)}
+          </span>
+          <span>·</span>
+          <span className="max-w-[100px] truncate text-slate-400">{siteCode}</span>
           <span>·</span>
           <span>
             sync{" "}
@@ -74,6 +125,28 @@ export function TopBar() {
               : "--:--:--"}
           </span>
         </div>
+
+        <Button
+          variant={realtimeEnabled ? "neon" : "outline"}
+          size="sm"
+          onClick={onToggleRealtime}
+          className="gap-1.5"
+          title={wsError ?? wsUrl}
+          aria-label={realtimeEnabled ? "Disconnect realtime" : "Connect realtime"}
+        >
+          {realtimeEnabled ? (
+            <WifiOff className="h-3.5 w-3.5" />
+          ) : (
+            <Wifi className="h-3.5 w-3.5" />
+          )}
+          <span className="hidden sm:inline">
+            {isConnecting
+              ? "Connecting…"
+              : realtimeEnabled
+                ? "Disconnect"
+                : "Connect realtime"}
+          </span>
+        </Button>
 
         <Button
           variant="neon"

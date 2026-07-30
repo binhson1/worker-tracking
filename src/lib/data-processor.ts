@@ -32,13 +32,28 @@ function countByStatus(workers: WorkerProfile[]): AttendanceBreakdown {
   };
 }
 
-function buildZoneDensity(data: WorkerDataFile): ZoneDensity[] {
+function buildZoneDensity(
+  data: WorkerDataFile,
+  liveCameras: LiveCameraState[] = [],
+): ZoneDensity[] {
+  const occupancyByCamera = new Map(
+    liveCameras.map((c) => [c.cameraId, c.occupancy] as const),
+  );
+  const useLive = liveCameras.length > 0;
+
   return data.zones
     .map((zone) => {
       const floor = data.floors.find((f) => f.id === zone.floorId);
-      const occupancy = data.workers.filter(
-        (w) => w.zoneId === zone.id && (w.status === "present" || w.status === "break"),
-      ).length;
+      const occupancy = useLive
+        ? zone.cameraIds.reduce(
+            (sum, camId) => sum + (occupancyByCamera.get(camId) ?? 0),
+            0,
+          )
+        : data.workers.filter(
+            (w) =>
+              w.zoneId === zone.id &&
+              (w.status === "present" || w.status === "break"),
+          ).length;
       const density = zone.capacity > 0 ? occupancy / zone.capacity : 0;
 
       return {
@@ -105,11 +120,17 @@ export function computeMetrics(
   const currentShift =
     data.shifts.find((s) => s.id === "shift-morning") ?? data.shifts[0];
 
-  // Blend roster PPE rates with live frame summaries when available
+  // Prefer live camera PPE rates; fall back to sample frames / roster
   let ppeHelmetRate = rosterCompliance;
   let ppeGloveRate = rosterCompliance;
 
-  if (data.sampleFrames.length > 0) {
+  const liveWithPpe = liveCameras.filter((c) => c.ppeDetected > 0);
+  if (liveWithPpe.length > 0) {
+    ppeHelmetRate =
+      liveWithPpe.reduce((s, c) => s + c.helmetRate, 0) / liveWithPpe.length;
+    ppeGloveRate =
+      liveWithPpe.reduce((s, c) => s + c.gloveRate, 0) / liveWithPpe.length;
+  } else if (data.sampleFrames.length > 0) {
     const blended = data.sampleFrames
       .map((f) => summarizeFramePpe(f.tasks.ppe))
       .filter((s) => s.total > 0);
@@ -131,7 +152,7 @@ export function computeMetrics(
     incidentsToday,
     incidentsMonth,
     avgWorkHours,
-    topZones: buildZoneDensity(data).slice(0, 5),
+    topZones: buildZoneDensity(data, liveCameras).slice(0, 5),
     liveOccupancy,
     activeCameras: liveCameras.length || data.zones.flatMap((z) => z.cameraIds).length,
     ppeHelmetRate,
@@ -148,6 +169,9 @@ export function frameToCameraState(frame: FramePayload): LiveCameraState {
     trackCount: Object.keys(frame.tracks).length,
     ppeDetected: ppe.total,
     ppeCompliant: Math.round((ppe.complianceRate / 100) * ppe.total),
+    helmetRate: ppe.helmetRate,
+    gloveRate: ppe.gloveRate,
+    taskStatus: frame.task_status ?? [],
   };
 }
 

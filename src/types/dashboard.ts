@@ -8,6 +8,9 @@ export type ViewMode = "2d" | "3d";
 
 export type AppRoute = "overview" | "analytics" | "visualization" | "reports";
 
+/** Live pipeline vs offline simulation. */
+export type DataSourceMode = "live" | "simulated" | "connecting" | "disconnected";
+
 export interface ShiftInfo {
   id: string;
   name: string;
@@ -126,6 +129,8 @@ export interface LiveCameraState {
   trackCount: number;
   ppeDetected: number;
   ppeCompliant: number;
+  helmetRate: number;
+  gloveRate: number;
+  taskStatus: string[];
 }
-
 export type StatusCounts = Record<WorkerStatus, number>;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { VisualizationPlaceholder } from "@/components/dashboard/VisualizationPlaceholder";
+import { HolographicScene } from "@/components/visualization/HolographicScene";
 import { useDashboardStore } from "@/store/useDashboardStore";
 
 export default function VisualizationPage() {
@@ -13,5 +13,5 @@ export default function VisualizationPage() {
     setViewMode("3d");
   }, [setActiveRoute, setViewMode]);
 
-  return <VisualizationPlaceholder />;
+  return <HolographicScene />;
 }
