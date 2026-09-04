@@ -15,6 +15,7 @@ interface FlowWaveformProps {
 export function FlowWaveform({ hourly }: FlowWaveformProps) {
   const groupRef = useRef<THREE.Group>(null);
   const meshesRef = useRef<THREE.Mesh[]>([]);
+  const waveTick = useRef(0);
 
   const series = useMemo(() => {
     const values =
@@ -62,6 +63,9 @@ export function FlowWaveform({ hourly }: FlowWaveformProps) {
     if (groupRef.current) {
       groupRef.current.position.y = 0.35 + Math.sin(t * 0.7) * 0.06;
     }
+    waveTick.current += 1;
+    if (waveTick.current % 2 !== 0) return;
+
     waveMeta.forEach((meta, w) => {
       const mesh = meshesRef.current[w];
       if (!mesh) return;

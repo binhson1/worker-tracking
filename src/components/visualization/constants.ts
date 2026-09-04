@@ -13,10 +13,12 @@ export const HOLO = {
   orange: "#ff6b2c",
   amber: "#fbbf24",
   green: "#34d399",
+  orb: "#ffcc33",
   edgeA: "#00b4ff",
   metalFloor: "#1c2430",
   metalWall: "#141a24",
   metalCeil: "#0c1018",
+  metalTrim: "#2a3548",
 } as const;
 
 export const ROOM = {

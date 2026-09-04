@@ -72,13 +72,18 @@ function HoloTile({
   phase: number;
 }) {
   const ref = useRef<THREE.Group>(null);
+  const washRef = useRef<THREE.MeshBasicMaterial>(null);
   const footprint = 0.82;
   const glassH = 0.58;
   const icon = useExtrudedIcon(ICON_PATHS[iconKey], color, footprint * 0.48);
 
   useFrame(({ clock }) => {
     if (!ref.current) return;
-    ref.current.position.y = position[1] + Math.sin(clock.elapsedTime * 1.2 + phase) * 0.02;
+    const t = clock.elapsedTime;
+    ref.current.position.y = position[1] + Math.sin(t * 1.2 + phase) * 0.02;
+    if (washRef.current) {
+      washRef.current.opacity = 0.12 + Math.sin(t * 1.6 + phase) * 0.06;
+    }
   });
 
   return (
@@ -94,6 +99,20 @@ function HoloTile({
           opacity={0.5}
         />
       </RoundedBox>
+      {/* LED wash glow behind icon */}
+      <mesh position={[0, glassH * 0.5, -0.02]}>
+        <planeGeometry args={[footprint * 0.72, footprint * 0.72]} />
+        <meshBasicMaterial
+          ref={washRef}
+          color={color}
+          transparent
+          opacity={0.14}
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+          toneMapped={false}
+          side={THREE.DoubleSide}
+        />
+      </mesh>
       <primitive object={icon} position={[0, glassH * 0.5, 0]} rotation={[0, Math.PI * 0.5, 0]} />
     </group>
   );

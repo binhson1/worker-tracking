@@ -43,6 +43,7 @@ export function AnalyticsPanel({
   localOrigin = false,
 }: AnalyticsPanelProps) {
   const donutRef = useRef<THREE.Group>(null);
+  const barsRef = useRef<THREE.Group>(null);
 
   const segments = useMemo(() => {
     const raw = [
@@ -56,13 +57,15 @@ export function AnalyticsPanel({
   }, [attendance]);
 
   const barValues = useMemo(() => {
-    const src = hourly.length ? hourly : Array.from({ length: 12 }, (_, i) => ({
-      hour: `${i}`,
-      present: 10,
-      productivity: 50 + i * 3,
-      safetyRate: 80,
-      incidents: 0,
-    }));
+    const src = hourly.length
+      ? hourly
+      : Array.from({ length: 12 }, (_, i) => ({
+          hour: `${i}`,
+          present: 10,
+          productivity: 50 + i * 3,
+          safetyRate: 80,
+          incidents: 0,
+        }));
     return src.slice(0, 12).map((h) => Math.max(0.15, h.productivity / 100));
   }, [hourly]);
 
@@ -88,8 +91,15 @@ export function AnalyticsPanel({
     });
   }, [segments]);
 
-  useFrame((_, dt) => {
+  useFrame(({ clock }, dt) => {
     if (donutRef.current) donutRef.current.rotation.z += dt * 0.15;
+    if (barsRef.current) {
+      const t = clock.elapsedTime;
+      barsRef.current.children.forEach((bar, i) => {
+        const s = 1 + Math.sin(t * 2 + i * 0.4) * 0.04;
+        bar.scale.y = s;
+      });
+    }
   });
 
   return (
@@ -159,7 +169,7 @@ export function AnalyticsPanel({
         NĂNG SUẤT THEO GIỜ
       </Text>
 
-      <group position={[0.7, 0.1, 0.35]}>
+      <group ref={barsRef} position={[0.7, 0.1, 0.35]}>
         {barValues.map((v, i) => {
           const bh = 0.28 + v * 1.25;
           const colors = [HOLO.blue, HOLO.purple, HOLO.pink];
