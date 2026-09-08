@@ -6,6 +6,7 @@ import { EffectComposer, Bloom, ChromaticAberration } from "@react-three/postpro
 import { BlendFunction } from "postprocessing";
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { peopleFromFrames } from "@/lib/data-processor";
 import { useDashboardStore } from "@/store/useDashboardStore";
 import { HOLO } from "./constants";
 import { LabRoom } from "./LabRoom";
@@ -74,6 +75,7 @@ function ChromaAberrationPass() {
 export function SceneContent() {
   const data = useDashboardStore((s) => s.data);
   const metrics = useDashboardStore((s) => s.metrics);
+  const latestFrames = useDashboardStore((s) => s.latestFrames);
   const [autoRotate, setAutoRotate] = useState(false);
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -92,7 +94,7 @@ export function SceneContent() {
 
   if (!data || !metrics) return null;
 
-  const onShift = metrics.attendance.present + metrics.attendance.onBreak;
+  const people = peopleFromFrames(Object.values(latestFrames));
 
   return (
     <>
@@ -108,13 +110,12 @@ export function SceneContent() {
       <LabRoom />
 
       <group position={[-1.2, 0, 0.4]}>
-        <FactoryFloor topZones={metrics.topZones} workers={data.workers} />
+        <FactoryFloor topZones={metrics.topZones} people={people} />
         <HeaderBoard
           siteName={data.meta.siteName}
           siteCode={data.meta.siteCode}
-          workersOnShift={onShift}
-          expected={metrics.expectedHeadcount}
           liveOccupancy={metrics.liveOccupancy}
+          activeCameras={metrics.activeCameras}
           safetyRate={metrics.safetyComplianceRate}
         />
         <group position={[6.8, 0.08, 0.4]} rotation={[0, Math.PI / 2, 0]}>

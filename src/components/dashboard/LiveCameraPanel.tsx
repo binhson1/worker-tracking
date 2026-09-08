@@ -1,8 +1,9 @@
 "use client";
 
 import { Radio } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn, relativeTime } from "@/lib/utils";
+import { cameraLabel, liveStatusLabel } from "@/lib/labels";
 import { useDashboardStore } from "@/store/useDashboardStore";
 import type { LiveCameraState, ZoneInfo } from "@/types/dashboard";
 
@@ -20,45 +21,41 @@ export function LiveCameraPanel({ cameras, zones }: LiveCameraPanelProps) {
 
   return (
     <Card className="h-full">
-      <CardHeader className="flex-row items-center justify-between gap-2">
-        <CardTitle>Live camera feeds</CardTitle>
-        <span
-          className={cn(
-            "flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest",
-            isLive ? "text-emerald-300" : "text-amber-200",
-          )}
-          title={wsUrl}
-        >
-          <span className="relative flex h-2 w-2">
-            {isLive && (
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+      <CardHeader>
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle>Số người từng camera</CardTitle>
+          <span
+            className={cn(
+              "text-[11px] font-medium",
+              isLive ? "text-emerald-300" : "text-amber-200",
             )}
-            <span
-              className={cn(
-                "relative inline-flex h-2 w-2 rounded-full",
-                isLive ? "bg-emerald-400" : "bg-amber-400",
+            title={wsUrl}
+          >
+            <span className="relative mr-1.5 inline-flex h-2 w-2 align-middle">
+              {isLive && (
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
               )}
-            />
+              <span
+                className={cn(
+                  "relative inline-flex h-2 w-2 rounded-full",
+                  isLive ? "bg-emerald-400" : "bg-amber-400",
+                )}
+              />
+            </span>
+            {liveStatusLabel({ realtimeEnabled, dataSource })}
           </span>
-          {isLive
-            ? "Live WS"
-            : realtimeEnabled && dataSource === "connecting"
-              ? "Connecting"
-              : "Live sim"}
-        </span>
+        </div>
+        <CardDescription>Mỗi camera đếm riêng. Cộng lại có thể trùng người.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-2">
         {sorted.length === 0 ? (
           <p className="py-6 text-center text-sm text-slate-500">
-            Chưa có frame từ camera.
+            Chưa nhận được hình từ camera.
           </p>
         ) : (
           sorted.map((cam) => {
             const zone = zones.find((z) => z.cameraIds.includes(cam.cameraId));
-            const compliance =
-              cam.ppeDetected > 0
-                ? Math.round((cam.ppeCompliant / cam.ppeDetected) * 100)
-                : null;
+            const compliance = cam.complianceRate;
 
             return (
               <div
@@ -70,26 +67,29 @@ export function LiveCameraPanel({ cameras, zones }: LiveCameraPanelProps) {
                     <Radio className="h-4 w-4" />
                   </div>
                   <div>
-                    <p className="font-mono text-sm text-white">{cam.cameraId}</p>
-                    <p className="text-[11px] text-slate-400">
-                      {zone?.name ?? "Unmapped zone"}
+                    <p className="text-sm font-medium text-white">{cameraLabel(cam.cameraId)}</p>
+                    <p className="text-[12px] text-slate-400">
+                      {zone?.name ?? "Chưa gắn khu vực"}
                     </p>
                   </div>
                 </div>
                 <div className="text-right">
                   <p className="font-mono text-lg tabular-nums text-cyan-200">
                     {cam.occupancy}
-                    <span className="text-xs text-slate-500"> pax</span>
+                    <span className="ml-1 text-xs font-sans text-slate-500">người</span>
                   </p>
                   <p
                     className={cn(
-                      "font-mono text-[10px]",
+                      "text-[12px]",
                       compliance !== null && compliance < 80
                         ? "text-rose-300"
                         : "text-emerald-300",
                     )}
                   >
-                    {compliance !== null ? `PPE ${compliance}%` : "PPE —"} ·{" "}
+                    {compliance !== null
+                      ? `Đủ bảo hộ ${Math.round(compliance)}%`
+                      : "Chưa nhận ra mũ/găng"}
+                    {" · "}
                     {relativeTime(cam.lastUpdated)}
                   </p>
                 </div>

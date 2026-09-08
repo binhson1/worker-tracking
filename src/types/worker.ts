@@ -1,15 +1,34 @@
 /**
  * WebSocket frame payload types — aligned with CLIENT_PAYLOAD.md
  * Production broadcasts one JSON message per frame / camera.
+ * Live frames may use `tasks.detect` (+ tiles / negative classes) instead of `tasks.ppe`.
  */
 
 export type CoordinateFrame = "world" | "camera";
 
 export type FeetSource = "pose" | "bbox";
 
-export type PpePart = "head" | "left_hand" | "right_hand" | "person";
+export type PpePart =
+  | "head"
+  | "left_hand"
+  | "right_hand"
+  | "person"
+  | "tile";
 
-export type PpeClassName = "helmet" | "glove";
+/** Positive PPE classes + negative detections from detect/tiles pipelines. */
+export type PpeClassName = "helmet" | "glove" | "no-glove" | "no-helmet";
+
+export type DetectMode = "single" | "pseudo";
+
+/** Crop / tiling modes from detect_meta (includes live `tiles` + frame aliases). */
+export type CropMode =
+  | "part"
+  | "person"
+  | "frame"
+  | "tiles"
+  | "full"
+  | "full_frame"
+  | "whole";
 
 export interface Vec3 {
   0: number;
@@ -27,18 +46,22 @@ export interface DominantColor {
   rgb: [number, number, number];
 }
 
-/** One segmented PPE object (helmet / glove). */
+/** One PPE object (segment or detect box). Live detect may include colors/anchor. */
 export interface SegmentEntry {
   detected: true;
   name: PpeClassName;
   part: PpePart;
   conf: number;
   bbox: BBox;
-  anchor: Point2;
-  colors: DominantColor[];
-  ignored: boolean;
-  ignore_reason: string | null;
+  anchor?: Point2;
+  colors?: DominantColor[];
+  ignored?: boolean;
+  ignore_reason?: string | null;
+  track_id?: number | null;
 }
+
+/** Detect box entry — same shape as SegmentEntry; track_id often present. */
+export type DetectEntry = SegmentEntry;
 
 export interface GlovesPayload {
   left: SegmentEntry | null;
@@ -49,6 +72,13 @@ export interface GlovesPayload {
 export interface PersonPpe {
   helmet: SegmentEntry | null;
   gloves: GlovesPayload;
+}
+
+export interface DetectMeta {
+  detect_mode: DetectMode;
+  crop_mode: CropMode;
+  targets: string[];
+  source_task?: string;
 }
 
 export interface TrackInfo {
@@ -72,6 +102,8 @@ export interface FramePayload {
   tracks: Record<string, TrackInfo>;
   tasks: {
     ppe?: Record<string, PersonPpe>;
+    detect?: Record<string, PersonPpe>;
+    detect_meta?: DetectMeta;
   };
   task_status: string[];
 }

@@ -35,7 +35,7 @@ export function AttendanceDonut({
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle>Chấm công & PPE</CardTitle>
+        <CardTitle>Chấm công và bảo hộ</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -74,28 +74,26 @@ export function AttendanceDonut({
               <span className="font-mono text-2xl font-semibold text-white">
                 {attendance.presentRate.toFixed(0)}%
               </span>
-              <span className="text-[10px] uppercase tracking-widest text-slate-400">
-                Có mặt
-              </span>
+              <span className="text-[12px] text-slate-400">Có mặt</span>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-2">
             <GaugeChart
               value={safetyRate}
-              label="Safety"
+              label="An toàn"
               color="#34d399"
               size={110}
             />
             <GaugeChart
               value={helmetRate}
-              label="Helmet"
+              label="Mũ bảo hộ"
               color="#22d3ee"
               size={110}
             />
             <GaugeChart
               value={gloveRate}
-              label="Gloves"
+              label="Găng tay"
               color="#e879f9"
               size={110}
             />
@@ -116,9 +114,7 @@ export function AttendanceDonut({
                     boxShadow: `0 0 8px ${item.color}`,
                   }}
                 />
-                <span className="text-[10px] uppercase tracking-wider text-slate-400">
-                  {item.name}
-                </span>
+                <span className="text-[12px] text-slate-400">{item.name}</span>
               </div>
               <p className="mt-1 font-mono text-lg text-white">{item.value}</p>
             </div>

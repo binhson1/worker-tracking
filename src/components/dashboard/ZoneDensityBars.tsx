@@ -40,7 +40,10 @@ export function ZoneDensityBars({ zones }: ZoneDensityBarsProps) {
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle>Mật độ lao động theo khu vực</CardTitle>
+        <CardTitle>Mật độ theo khu</CardTitle>
+        <p className="mt-1 text-sm text-slate-400">
+          Bấm một khu để mở bản đồ 3D.
+        </p>
       </CardHeader>
       <CardContent className="h-[280px]">
         <ResponsiveContainer width="100%" height="100%">
@@ -105,8 +108,8 @@ export function ZoneDensityBars({ zones }: ZoneDensityBarsProps) {
             </Bar>
           </BarChart>
         </ResponsiveContainer>
-        <p className={cn("mt-1 text-[10px] text-slate-500")}>
-          Click khu vực → mở 3D Visualization
+        <p className={cn("mt-1 text-[12px] text-slate-500")}>
+          Bấm cột để xem khu đó trên bản đồ 3D.
         </p>
       </CardContent>
     </Card>

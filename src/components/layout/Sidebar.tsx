@@ -17,15 +17,15 @@ import { cn } from "@/lib/utils";
 import { useDashboardStore } from "@/store/useDashboardStore";
 
 const NAV = [
-  { href: "/", label: "Overview", icon: LayoutDashboard, route: "overview" as const },
-  { href: "/analytics", label: "Analytics", icon: BarChart3, route: "analytics" as const },
+  { href: "/", label: "Tổng quan", icon: LayoutDashboard, route: "overview" as const },
+  { href: "/analytics", label: "Thống kê", icon: BarChart3, route: "analytics" as const },
   {
     href: "/visualization",
-    label: "3D View",
+    label: "Bản đồ 3D",
     icon: Boxes,
     route: "visualization" as const,
   },
-  { href: "/reports", label: "Reports", icon: FileText, route: "reports" as const },
+  { href: "/reports", label: "Nhật ký", icon: FileText, route: "reports" as const },
 ];
 
 export function Sidebar() {
@@ -33,7 +33,9 @@ export function Sidebar() {
   const collapsed = useDashboardStore((s) => s.sidebarCollapsed);
   const toggleSidebar = useDashboardStore((s) => s.toggleSidebar);
   const setActiveRoute = useDashboardStore((s) => s.setActiveRoute);
-  const siteName = useDashboardStore((s) => s.data?.meta.siteName ?? "NEXUS Forge");
+  const siteName = useDashboardStore(
+    (s) => s.data?.meta.siteName ?? "Giám sát nhà xưởng",
+  );
 
   return (
     <aside
@@ -48,8 +50,8 @@ export function Sidebar() {
         </div>
         {!collapsed && (
           <div className="min-w-0">
-            <p className="truncate font-mono text-[10px] uppercase tracking-[0.25em] text-cyan-300/80">
-              Worker OS
+            <p className="truncate text-[11px] font-medium text-cyan-300/80">
+              Giám sát nhà xưởng
             </p>
             <p className="truncate text-sm font-semibold text-white">{siteName}</p>
           </div>
@@ -92,7 +94,7 @@ export function Sidebar() {
           size={collapsed ? "icon" : "default"}
           className="w-full justify-start"
           onClick={toggleSidebar}
-          aria-label="Toggle sidebar"
+          aria-label="Thu gọn hoặc mở rộng menu"
         >
           {collapsed ? <ChevronRight /> : <ChevronLeft />}
           {!collapsed && <span>Thu gọn</span>}

@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { type LucideIcon } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { SourceBadge, type MetricSource } from "@/components/dashboard/SourceBadge";
 import { cn, formatNumber } from "@/lib/utils";
 
 interface MetricCardProps {
@@ -12,6 +13,7 @@ interface MetricCardProps {
   icon: LucideIcon;
   accent?: "cyan" | "magenta" | "violet" | "emerald" | "amber" | "rose";
   trend?: { label: string; positive?: boolean };
+  source?: MetricSource;
   className?: string;
 }
 
@@ -55,6 +57,7 @@ export function MetricCard({
   icon: Icon,
   accent = "cyan",
   trend,
+  source,
   className,
 }: MetricCardProps) {
   const a = accentMap[accent];
@@ -70,7 +73,10 @@ export function MetricCard({
       <Card className={cn("h-full transition-shadow duration-300 hover:border-white/20", a.glow)}>
         <div className={cn("absolute inset-x-0 top-0 h-px bg-gradient-to-r opacity-80", a.bar)} />
         <CardHeader className="flex-row items-start justify-between space-y-0">
-          <CardTitle>{title}</CardTitle>
+          <div className="flex flex-col gap-1">
+            <CardTitle>{title}</CardTitle>
+            {source && <SourceBadge source={source} />}
+          </div>
           <div className={cn("rounded-lg border p-2", a.icon)}>
             <Icon className="h-4 w-4" />
           </div>

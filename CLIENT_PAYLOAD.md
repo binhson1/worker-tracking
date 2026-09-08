@@ -21,9 +21,11 @@ Client nhận **một message JSON mỗi frame / mỗi camera**. Không gửi �
   "pose_position": { "...": [x, y, z] },
   "tracks": { "...": { } },
   "tasks": {
-    "ppe": { "...": { } }
+    "ppe": { "...": { } },
+    "detect": { "...": { } },
+    "detect_meta": { "detect_mode": "pseudo", "crop_mode": "part", "targets": ["glove", "helmet"] }
   },
-  "task_status": ["ppe: segment: 3 masks | ..."]
+  "task_status": ["ppe: segment: 3 masks | ...", "detect: 2 boxes | ..."]
 }
 ```
 
@@ -35,7 +37,7 @@ Client nhận **một message JSON mỗi frame / mỗi camera**. Không gửi �
 | `coordinate_frame` | Hệ tọa độ của `pose_position`: `"world"` (phòng, Y = độ cao) hoặc `"camera"`. |
 | `pose_position` | Vị trí 3D chân mỗi người (rút gọn từ `tracks`), key = `track_id` dạng string. |
 | `tracks` | Chi tiết từng người: bbox, điểm chân, depth, tọa độ 3D. |
-| `tasks` | Kết quả plugin theo tên task. Hiện PPE nằm ở `tasks.ppe`. |
+| `tasks` | Kết quả plugin: `ppe` (segment), `detect` (box), `detect_meta` (mode). |
 | `task_status` | Chuỗi HUD ngắn (debug), không dùng làm logic nghiệp vụ. |
 
 ---
@@ -417,6 +419,148 @@ Runtime hiện tại dùng **`type: "frame"`**. Client mới nên parse `"frame"
 
 ---
 
-## 9. Tóm tắt một dòng
+## 9. `tasks.detect` — detect box theo người (song song segment)
 
-Client nhận mỗi frame một JSON: **ai đang ở đâu** (`tracks` / `pose_position`) và **mỗi người đang đeo PPE gì / màu gì** (`tasks.ppe`). Mode `part` tách trái–phải–đầu; mode `person` chỉ biết “có PPE trên người”, găng nằm trong `gloves.other`.
+Cùng schema nhóm theo `track_id` như `tasks.ppe`, nhưng **entry là box** (không có `colors` / `anchor` / `ignored`).
+
+```json
+"tasks": {
+  "detect": {
+    "1": {
+      "helmet": {
+        "detected": true,
+        "name": "helmet",
+        "part": "head",
+        "conf": 0.88,
+        "bbox": [740, 420, 820, 510],
+        "track_id": 1
+      },
+      "gloves": {
+        "left": {
+          "detected": true,
+          "name": "glove",
+          "part": "left_hand",
+          "conf": 0.81,
+          "bbox": [700, 700, 760, 780],
+          "track_id": 1
+        },
+        "right": null,
+        "other": []
+      }
+    }
+  },
+  "detect_meta": {
+    "detect_mode": "single",
+    "crop_mode": "part",
+    "targets": ["glove", "helmet"],
+    "source_task": "detect"
+  }
+}
+```
+
+### 9.1 `detect_mode` — single vs pseudo
+
+| Mode | Ngữ nghĩa | Weights |
+|------|-----------|---------|
+| `single` | Chỉ detect class trong `targets` (vd. chỉ glove, hoặc chỉ helmet). Có thể 1 file / class hoặc 1 file chung. | `models.detect` = path **hoặc** `{ "glove": "...", "helmet": "..." }` |
+| `pseudo` | Một model multi-class; detect **all** targets (mặc định glove+helmet). | `models.detect` = một file |
+
+Alias manifest:
+
+- `task: "human_glove"` → `detect_mode=single`, `targets=["glove"]`
+- `task: "human_helmet"` → `detect_mode=single`, `targets=["helmet"]`
+- `task: "detect"` → dùng `detect_mode` + `targets` trong entry
+
+Kết quả client luôn nằm ở **`tasks.detect`** (kể cả khi chạy alias).
+
+### 9.2 `crop_mode` — part / person / frame
+
+| Mode | `part` trên box | `gloves.left/right` | `gloves.other` |
+|------|-----------------|---------------------|----------------|
+| `part` | `head` / `left_hand` / `right_hand` | Gắn đúng tay | Thường rỗng |
+| `person` | luôn `person` | Thường `null` | Găng nằm ở đây |
+| `frame` | `person` (detect cả frame) | Thường `null` | Găng nằm ở đây; `track_id` gắn bằng IoU với pose |
+
+Alias của `frame`: `full`, `full_frame`, `whole`.
+
+### 9.3 So sánh `ppe` (segment) vs `detect` (box)
+
+| | `tasks.ppe` | `tasks.detect` |
+|---|-------------|----------------|
+| Hình học | Mask polygon → bbox + màu | Chỉ bbox |
+| Màu hex | Có (`colors`) | Không |
+| Gắn người | `track_id` | `track_id` |
+| Crop | `part` \| `person` | `part` \| `person` \| `frame` |
+| Chọn class | Model segment | `detect_mode` + `targets` |
+
+---
+
+## 10. Cấu hình liên quan
+
+```json
+{
+  "websocket": { "enabled": true, "host": "0.0.0.0", "port": 8765 },
+  "cameras": [{
+    "tasks": [
+      {
+        "task": "ppe",
+        "crop_mode": "part",
+        "color_check": {
+          "enabled": true,
+          "min_pixels": 80,
+          "min_saturation": 30,
+          "min_dominant_ratio": 0.15,
+          "ratio_gap_threshold": 0.20
+        }
+      },
+      {
+        "task": "detect",
+        "enabled": true,
+        "detect_mode": "pseudo",
+        "targets": ["glove", "helmet"],
+        "crop_mode": "part",
+        "models": {
+          "detect": "models/detect.pt",
+          "pose": "models/yolo26n-pose.pt"
+        }
+      }
+    ]
+  }]
+}
+```
+
+**Single từng bộ (ví dụ chỉ glove):**
+
+```json
+{
+  "task": "detect",
+  "detect_mode": "single",
+  "targets": ["glove"],
+  "crop_mode": "part",
+  "models": { "detect": "models/glove.pt", "pose": "models/yolo26n-pose.pt" }
+}
+```
+
+**Single nhiều bộ, weights riêng:**
+
+```json
+{
+  "task": "detect",
+  "detect_mode": "single",
+  "targets": ["glove", "helmet"],
+  "crop_mode": "person",
+  "models": {
+    "detect": {
+      "glove": "models/glove.pt",
+      "helmet": "models/helmet.pt"
+    },
+    "pose": "models/yolo26n-pose.pt"
+  }
+}
+```
+
+---
+
+## 11. Tóm tắt một dòng
+
+Client nhận mỗi frame: **ai ở đâu** (`tracks`) + **PPE segment** (`tasks.ppe`, có màu) và/hoặc **PPE detect box** (`tasks.detect`, gắn `track_id`). Crop `part` tách trái–phải–đầu; crop `person` gom găng vào `other`. Detect thêm `detect_mode` single (chọn bộ) / pseudo (all).

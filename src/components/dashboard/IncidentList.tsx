@@ -1,15 +1,23 @@
 "use client";
 
 import { AlertTriangle, CheckCircle2, ShieldAlert } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SourceBadge } from "@/components/dashboard/SourceBadge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { cn, relativeTime } from "@/lib/utils";
+import { cn, isSameMonth, relativeTime } from "@/lib/utils";
 import type { IncidentRecord, ZoneInfo } from "@/types/dashboard";
 
 interface IncidentListProps {
   incidents: IncidentRecord[];
   zones: ZoneInfo[];
 }
+
+const severityLabel = {
+  low: "Nhẹ",
+  medium: "Trung bình",
+  high: "Cao",
+  critical: "Nghiêm trọng",
+};
 
 const severityStyle = {
   low: "text-emerald-300 border-emerald-400/30 bg-emerald-400/10",
@@ -19,25 +27,45 @@ const severityStyle = {
 };
 
 export function IncidentList({ incidents, zones }: IncidentListProps) {
-  const sorted = [...incidents].sort(
+  const now = new Date();
+  const inMonth = incidents.filter((i) => isSameMonth(i.occurredAt, now));
+  const showingSample = inMonth.length === 0 && incidents.length > 0;
+  const sorted = [...(showingSample ? incidents : inMonth)].sort(
     (a, b) => new Date(b.occurredAt).getTime() - new Date(a.occurredAt).getTime(),
   );
 
   return (
     <Card className="h-full">
-      <CardHeader className="flex-row items-center justify-between">
-        <CardTitle>Sự cố gần đây</CardTitle>
-        <ShieldAlert className="h-4 w-4 text-rose-300" />
+      <CardHeader>
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle>Sự cố</CardTitle>
+          <div className="flex items-center gap-2">
+            <SourceBadge source={showingSample ? "sample" : "live"} />
+            <ShieldAlert className="h-4 w-4 text-rose-300" />
+          </div>
+        </div>
+        <CardDescription>
+          Sự cố vận hành đã ghi nhận. Danh sách mẫu không phải ca hôm nay.
+        </CardDescription>
       </CardHeader>
       <CardContent className="pt-0">
-        <ScrollArea className="h-[300px] pr-3">
+        {inMonth.length === 0 && (
+          <p className="mb-3 text-sm text-slate-400">
+            Chưa có sự cố trong tháng này.
+            {showingSample ? " Danh sách dưới chỉ là dữ liệu mẫu, không phải ca hôm nay." : ""}
+          </p>
+        )}
+        <ScrollArea className="h-[260px] pr-3">
           <ul className="space-y-2">
+            {sorted.length === 0 && (
+              <li className="text-sm text-slate-500">Không có bản ghi.</li>
+            )}
             {sorted.map((inc) => {
               const zone = zones.find((z) => z.id === inc.zoneId);
               return (
                 <li
                   key={inc.id}
-                  className="rounded-lg border border-white/8 bg-white/[0.03] p-3 transition hover:border-white/15 hover:bg-white/[0.05]"
+                  className="rounded-lg border border-white/8 bg-white/[0.03] p-3"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2">
@@ -50,11 +78,11 @@ export function IncidentList({ incidents, zones }: IncidentListProps) {
                     </div>
                     <span
                       className={cn(
-                        "rounded border px-1.5 py-0.5 font-mono text-[10px] uppercase",
+                        "rounded border px-1.5 py-0.5 text-[11px] font-medium",
                         severityStyle[inc.severity],
                       )}
                     >
-                      {inc.severity}
+                      {severityLabel[inc.severity]}
                     </span>
                   </div>
                   <p className="mt-2 text-sm text-slate-200">{inc.description}</p>

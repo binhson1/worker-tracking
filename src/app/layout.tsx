@@ -1,24 +1,24 @@
 import type { Metadata } from "next";
-import { Orbitron, Rajdhani } from "next/font/google";
+import { Be_Vietnam_Pro, IBM_Plex_Mono } from "next/font/google";
 import { DashboardShell } from "@/components/layout/DashboardShell";
 import "./globals.css";
 
-const display = Orbitron({
-  variable: "--font-mono-embed",
-  subsets: ["latin"],
+const sans = Be_Vietnam_Pro({
+  variable: "--font-sans-embed",
+  subsets: ["latin", "vietnamese"],
   weight: ["400", "500", "600", "700"],
 });
 
-const body = Rajdhani({
-  variable: "--font-sans-embed",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const mono = IBM_Plex_Mono({
+  variable: "--font-mono-embed",
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
-  title: "NEXUS Worker Tracking",
+  title: "Giám sát nhà xưởng",
   description:
-    "Cyber-tech workforce intelligence dashboard — attendance, PPE, density & safety.",
+    "Theo dõi số người trên camera, bảo hộ lao động và mật độ khu vực.",
 };
 
 export default function RootLayout({
@@ -28,7 +28,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="vi" className="dark">
-      <body className={`${display.variable} ${body.variable} antialiased`}>
+      <body className={`${sans.variable} ${mono.variable} antialiased`}>
         <DashboardShell>{children}</DashboardShell>
       </body>
     </html>

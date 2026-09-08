@@ -52,9 +52,7 @@ function LoadingScreen() {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-3">
       <Loader2 className="h-8 w-8 animate-spin text-cyan-300" />
-      <p className="font-mono text-xs uppercase tracking-[0.25em] text-cyan-300/80">
-        Syncing workforce telemetry…
-      </p>
+      <p className="text-sm text-cyan-200/80">Đang tải dữ liệu camera…</p>
     </div>
   );
 }

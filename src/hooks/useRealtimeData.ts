@@ -13,17 +13,11 @@ import {
 import { useDashboardStore } from "@/store/useDashboardStore";
 
 /**
- * Bootstraps aggregate JSON + offline simulation.
- * WebSocket connects only when the user enables realtime.
+ * Bootstraps site JSON and optional live WebSocket.
  */
 export function useRealtimeData() {
   const loadData = useDashboardStore((s) => s.loadData);
-  const tickSimulation = useDashboardStore((s) => s.tickSimulation);
   const applyFrame = useDashboardStore((s) => s.applyFrame);
-  const hasData = useDashboardStore((s) => s.data != null);
-  const simIntervalMs = useDashboardStore(
-    (s) => s.data?.meta.simulationIntervalMs ?? 7000,
-  );
   const loading = useDashboardStore((s) => s.loading);
   const error = useDashboardStore((s) => s.error);
   const lastTickAt = useDashboardStore((s) => s.lastTickAt);
@@ -80,15 +74,25 @@ export function useRealtimeData() {
     const stopAfterMaxAttempts = (reason: string) => {
       const state = useDashboardStore.getState();
       const liveCameras = state.data
-        ? state.data.sampleFrames.map(frameToCameraState)
+        ? state.data.sampleFrames.map((frame) => frameToCameraState(frame))
         : [];
+      const latestFrames = state.data
+        ? Object.fromEntries(
+            state.data.sampleFrames.map((f) => [f.camera_id, f] as const),
+          )
+        : {};
       useDashboardStore.setState({
         realtimeEnabled: false,
         dataSource: "disconnected",
         wsError: reason,
         liveCameras,
+        latestFrames,
         metrics: state.data
-          ? computeMetrics(state.data, liveCameras)
+          ? computeMetrics(
+              state.data,
+              liveCameras,
+              Object.values(latestFrames),
+            )
           : state.metrics,
       });
     };
@@ -146,7 +150,10 @@ export function useRealtimeData() {
           dataSource: "live",
           wsError: null,
           liveCameras: nextLive,
-          metrics: state.data ? computeMetrics(state.data, nextLive) : state.metrics,
+          latestFrames: {},
+          metrics: state.data
+            ? computeMetrics(state.data, nextLive, Object.values(state.latestFrames))
+            : state.metrics,
         });
       };
 
@@ -193,17 +200,6 @@ export function useRealtimeData() {
       }
     };
   }, [realtimeEnabled, wsUrl]);
-
-  // Offline simulation — deps must NOT include the mutating `data` object
-  useEffect(() => {
-    if (!hasData) return;
-    if (realtimeEnabled && (dataSource === "live" || dataSource === "connecting")) {
-      return;
-    }
-
-    const id = window.setInterval(() => tickSimulation(), simIntervalMs);
-    return () => window.clearInterval(id);
-  }, [hasData, simIntervalMs, dataSource, realtimeEnabled, tickSimulation]);
 
   return {
     loading,

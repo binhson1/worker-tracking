@@ -2,6 +2,7 @@
 
 import { RoundedBox, Text } from "@react-three/drei";
 import { HOLO } from "./constants";
+import { FONT_VI } from "@/lib/fonts-3d";
 
 function ClearPanel({
   args,
@@ -29,37 +30,34 @@ function ClearPanel({
 interface HeaderBoardProps {
   siteName: string;
   siteCode: string;
-  workersOnShift: number;
-  expected: number;
   liveOccupancy: number;
-  safetyRate: number;
+  activeCameras: number;
+  safetyRate: number | null;
 }
 
-/** Title + 3 live metrics — project-aligned labels. */
 export function HeaderBoard({
   siteName,
   siteCode,
-  workersOnShift,
-  expected,
   liveOccupancy,
+  activeCameras,
   safetyRate,
 }: HeaderBoardProps) {
   const metrics = [
     {
-      title: "CÔNG NHÂN / CA",
-      value: `${workersOnShift}/${expected}`,
+      title: "SỐ NGƯỜI",
+      value: String(liveOccupancy),
       color: HOLO.cyan,
       x: -3.4,
     },
     {
-      title: "LIVE CAMERA",
-      value: String(liveOccupancy),
+      title: "CAMERA",
+      value: String(activeCameras),
       color: HOLO.purple,
       x: 0,
     },
     {
-      title: "SAFETY PPE",
-      value: `${Math.round(safetyRate)}%`,
+      title: "ĐỦ BẢO HỘ",
+      value: safetyRate == null ? "--" : `${Math.round(safetyRate)}%`,
       color: HOLO.magenta,
       x: 3.4,
     },
@@ -71,6 +69,7 @@ export function HeaderBoard({
       <Text
         position={[0, 0.58, 0.14]}
         fontSize={0.22}
+        font={FONT_VI}
         color="#eaf6ff"
         anchorX="center"
         anchorY="middle"
@@ -102,6 +101,7 @@ export function HeaderBoard({
           <Text
             position={[0.15, 0.28, 0.02]}
             fontSize={0.11}
+            font={FONT_VI}
             color="#7dd3fc"
             anchorX="center"
             anchorY="middle"
@@ -111,6 +111,7 @@ export function HeaderBoard({
           <Text
             position={[0.15, -0.08, 0.02]}
             fontSize={0.32}
+            font={FONT_VI}
             color="#ffffff"
             anchorX="center"
             anchorY="middle"

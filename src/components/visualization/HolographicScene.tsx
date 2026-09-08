@@ -12,9 +12,7 @@ const CanvasScene = dynamic(
     loading: () => (
       <div className="flex h-full min-h-[70vh] items-center justify-center gap-3">
         <Loader2 className="h-7 w-7 animate-spin text-cyan-300" />
-        <p className="font-mono text-xs uppercase tracking-[0.25em] text-cyan-300/80">
-          Booting holographic stage…
-        </p>
+        <p className="text-sm text-cyan-200/80">Đang mở bản đồ 3D…</p>
       </div>
     ),
   },
@@ -31,9 +29,7 @@ export function HolographicScene() {
     return (
       <div className="flex h-full min-h-[70vh] items-center justify-center gap-3">
         <Loader2 className="h-7 w-7 animate-spin text-cyan-300" />
-        <p className="font-mono text-xs uppercase tracking-[0.25em] text-cyan-300/80">
-          Syncing telemetry…
-        </p>
+        <p className="text-sm text-cyan-200/80">Đang tải dữ liệu camera…</p>
       </div>
     );
   }
@@ -65,8 +61,8 @@ export function HolographicScene() {
       >
         <CanvasScene />
       </Suspense>
-      <div className="pointer-events-none absolute bottom-3 left-4 z-10 font-mono text-[10px] uppercase tracking-[0.2em] text-cyan-400/50">
-        Drag orbit · Scroll zoom · Free presentation camera
+      <div className="pointer-events-none absolute bottom-3 left-4 z-10 text-[12px] text-cyan-300/70">
+        Kéo để xoay · lăn chuột để phóng to
       </div>
     </div>
   );

@@ -5,6 +5,7 @@ import { RoundedBox, Text } from "@react-three/drei";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { ATTENDANCE_COLORS, HOLO } from "./constants";
+import { FONT_VI } from "@/lib/fonts-3d";
 import type { AttendanceBreakdown, HourlyMetric } from "@/types";
 
 function ClearTray({
@@ -110,6 +111,7 @@ export function AnalyticsPanel({
         position={[-1.85, 0.12, -1.45]}
         rotation={[-Math.PI / 2, 0, 0]}
         fontSize={0.14}
+        font={FONT_VI}
         color="#9ae6ff"
         anchorX="center"
       >
@@ -137,6 +139,7 @@ export function AnalyticsPanel({
             position={[-1.55, 0.12, 1.0 + i * 0.26]}
             rotation={[-Math.PI / 2, 0, 0]}
             fontSize={0.11}
+            font={FONT_VI}
             color="#ffffff"
             anchorX="left"
           >
@@ -163,6 +166,7 @@ export function AnalyticsPanel({
         position={[2.0, 0.12, -1.45]}
         rotation={[-Math.PI / 2, 0, 0]}
         fontSize={0.14}
+        font={FONT_VI}
         color="#c4b5fd"
         anchorX="center"
       >

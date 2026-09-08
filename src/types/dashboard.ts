@@ -92,15 +92,35 @@ export interface DashboardMetrics {
   expectedHeadcount: number;
   attendance: AttendanceBreakdown;
   productivity: number;
-  safetyComplianceRate: number;
+  safetyComplianceRate: number | null;
   incidentsToday: number;
   incidentsMonth: number;
   avgWorkHours: number;
   topZones: ZoneDensity[];
   liveOccupancy: number;
   activeCameras: number;
-  ppeHelmetRate: number;
-  ppeGloveRate: number;
+  ppeHelmetRate: number | null;
+  ppeGloveRate: number | null;
+  ppeWorn: number;
+  ppeMissing: number;
+  ppeUnknown: number;
+  ppeKnown: number;
+  lineIn: number;
+  lineOut: number;
+  proximityCount: number;
+  unmappedCameraCount: number;
+  currentShiftName: string | null;
+  staleCameraCount: number;
+}
+
+export interface FloorPerson {
+  id: string;
+  cameraId: string;
+  trackId: string;
+  label: string;
+  worldX: number;
+  worldZ: number;
+  feetSource?: string;
 }
 
 export interface WorkerDataFile {
@@ -128,9 +148,22 @@ export interface LiveCameraState {
   lastUpdated: string;
   trackCount: number;
   ppeDetected: number;
+  ppeWorn: number;
+  ppeMissing: number;
+  ppeUnknown: number;
+  ppeKnown: number;
   ppeCompliant: number;
-  helmetRate: number;
-  gloveRate: number;
+  helmetRate: number | null;
+  gloveRate: number | null;
+  complianceRate: number | null;
+  lineIn: number;
+  lineOut: number;
+  lineInDelta: number;
+  lineOutDelta: number;
   taskStatus: string[];
+  detectMode?: string | null;
+  cropMode?: string | null;
+  unassignedCount?: number;
+  mappedZoneId?: string | null;
 }
 export type StatusCounts = Record<WorkerStatus, number>;

@@ -5,7 +5,8 @@ import { RoundedBox, Text } from "@react-three/drei";
 import { useEffect, useMemo, useRef, type MutableRefObject } from "react";
 import * as THREE from "three";
 import { HOLO, STORE } from "./constants";
-import type { ZoneDensity, WorkerProfile } from "@/types";
+import { FONT_VI } from "@/lib/fonts-3d";
+import type { FloorPerson, ZoneDensity } from "@/types";
 
 function heatColor(t: number) {
   const c = new THREE.Color();
@@ -336,32 +337,42 @@ function Person({
   position,
   phase,
   label,
+  dimmed,
 }: {
   position: [number, number, number];
   phase: number;
   label: string;
+  dimmed?: boolean;
 }) {
   const ref = useRef<THREE.Group>(null);
   const badgeTex = useMemo(() => makeIdBadgeTexture(label), [label]);
 
   useFrame(({ clock }) => {
     if (!ref.current) return;
-    const t = clock.elapsedTime;
-    const amp = 0.25 + (Math.floor(phase) % 3) * 0.08;
-    ref.current.position.x = position[0] + Math.sin(t * 0.5 + phase) * amp;
-    ref.current.position.z = position[2] + Math.cos(t * 0.4 + phase) * amp * 0.7;
-    ref.current.rotation.y = Math.sin(t * 0.5 + phase) * 0.4;
+    ref.current.position.y = position[1] + Math.sin(clock.elapsedTime * 2 + phase) * 0.02;
   });
 
   return (
     <group ref={ref} position={position}>
       <mesh position={[0, 0.45, 0]}>
         <capsuleGeometry args={[0.12, 0.42, 6, 10]} />
-        <meshStandardMaterial color={HOLO.person} roughness={0.9} metalness={0.05} />
+        <meshStandardMaterial
+          color={dimmed ? "#4b5563" : HOLO.person}
+          roughness={0.9}
+          metalness={0.05}
+          transparent={Boolean(dimmed)}
+          opacity={dimmed ? 0.5 : 1}
+        />
       </mesh>
       <mesh position={[0, 0.82, 0]}>
         <sphereGeometry args={[0.11, 12, 12]} />
-        <meshStandardMaterial color={HOLO.person} roughness={0.9} metalness={0.05} />
+        <meshStandardMaterial
+          color={dimmed ? "#4b5563" : HOLO.person}
+          roughness={0.9}
+          metalness={0.05}
+          transparent={Boolean(dimmed)}
+          opacity={dimmed ? 0.5 : 1}
+        />
       </mesh>
       <mesh position={[0.08, 0.88, 0.05]}>
         <sphereGeometry args={[0.035, 8, 8]} />
@@ -410,6 +421,7 @@ function Shelf({
         <Text
           position={[0, 0.85, 0.22]}
           fontSize={0.12}
+          font={FONT_VI}
           color="#ffffff"
           anchorX="center"
           anchorY="middle"
@@ -423,56 +435,37 @@ function Shelf({
 
 interface FactoryFloorProps {
   topZones: ZoneDensity[];
-  workers: WorkerProfile[];
+  people: FloorPerson[];
 }
 
-/** Single-floor factory cutaway + density terraces + worker silhouettes. */
-export function FactoryFloor({ topZones, workers }: FactoryFloorProps) {
+function worldToStore(x: number, z: number): [number, number, number] {
+  const cx = 7;
+  const cz = 2;
+  const scale = 0.35;
+  const lx = Math.max(-STORE.w * 0.42, Math.min(STORE.w * 0.42, (x - cx) * scale));
+  const lz = Math.max(-STORE.d * 0.42, Math.min(STORE.d * 0.42, (z - cz) * scale));
+  return [lx, 0.04, lz];
+}
+
+/** Single-floor factory cutaway + density terraces + live world_point people. */
+export function FactoryFloor({ topZones, people }: FactoryFloorProps) {
   const { w, d, wallH } = STORE;
   const t = 0.12;
   const heatRootRef = useRef<THREE.Group>(null);
   const terraceMats = useRef<THREE.MeshBasicMaterial[]>([]);
   const washMat = useRef<THREE.MeshBasicMaterial>(null);
 
-  const presentWorkers = useMemo(
+  const peoplePositions = useMemo(
     () =>
-      workers
-        .filter((wk) => wk.status === "present" || wk.status === "break")
-        .slice(0, 14),
-    [workers],
-  );
-
-  const peoplePositions = useMemo(() => {
-    return presentWorkers.map((wk, i) => {
-      const zoneIdx = Math.max(
-        0,
-        topZones.findIndex((z) => z.zoneId === wk.zoneId),
-      );
-      const [zx, zz] = zoneToLocal(
-        topZones[zoneIdx] ?? {
-          zoneId: "",
-          zoneName: "",
-          floorId: "",
-          floorName: "",
-          occupancy: 1,
-          capacity: 1,
-          density: 0.3,
-        },
-        zoneIdx >= 0 ? zoneIdx : i % 6,
-      );
-      const ox = ((i % 3) - 1) * 0.35;
-      const oz = (Math.floor(i / 3) % 3) * 0.25 - 0.25;
-      const shortId =
-        wk.id.replace(/^worker[-_]?/i, "").slice(0, 6).toUpperCase() ||
-        `ID-${i + 1}`;
-      return {
-        id: wk.id,
-        label: shortId.startsWith("ID") ? shortId : `ID-${shortId}`,
-        pos: [zx + ox, 0.04, zz + oz] as [number, number, number],
+      people.map((person, i) => ({
+        id: person.id,
+        label: person.label.slice(0, 10),
+        pos: worldToStore(person.worldX, person.worldZ),
         phase: i * 0.9,
-      };
-    });
-  }, [presentWorkers, topZones]);
+        dimmed: person.feetSource === "bbox",
+      })),
+    [people],
+  );
 
   useFrame(({ clock }) => {
     const time = clock.elapsedTime;
@@ -577,7 +570,13 @@ export function FactoryFloor({ topZones, workers }: FactoryFloorProps) {
       </group>
 
       {peoplePositions.map((p) => (
-        <Person key={p.id} position={p.pos} phase={p.phase} label={p.label} />
+        <Person
+          key={p.id}
+          position={p.pos}
+          phase={p.phase}
+          label={p.label}
+          dimmed={p.dimmed}
+        />
       ))}
 
       <GlowEdgeBox args={[11.2, 0.12, 7.2]} position={[0, -0.06, 0]} />

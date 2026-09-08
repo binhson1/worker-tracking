@@ -67,6 +67,7 @@ export function parseWsMessage(raw: string): FramePayload | null {
 
   const frame = parsed as unknown as FramePayload;
   if (!frame.tasks) frame.tasks = {};
+  // Preserve ppe / detect / detect_meta; only ensure tasks object exists.
   if (!frame.tracks) frame.tracks = {};
   if (!frame.pose_position) frame.pose_position = {};
   if (!Array.isArray(frame.task_status)) frame.task_status = [];

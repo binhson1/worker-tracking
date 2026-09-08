@@ -10,7 +10,8 @@ export function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
 
-export function formatPercent(value: number, digits = 0) {
+export function formatPercent(value: number | null | undefined, digits = 0) {
+  if (value == null || Number.isNaN(value)) return "—";
   return `${value.toFixed(digits)}%`;
 }
 
@@ -44,10 +45,12 @@ export function isSameMonth(iso: string, ref = new Date()) {
 export function relativeTime(iso: string, now = Date.now()) {
   const diff = Math.max(0, now - new Date(iso).getTime());
   const sec = Math.floor(diff / 1000);
-  if (sec < 60) return `${sec}s trước`;
+  if (sec < 10) return "vừa xong";
+  if (sec < 60) return `${sec} giây trước`;
   const min = Math.floor(sec / 60);
-  if (min < 60) return `${min}m trước`;
+  if (min < 60) return `${min} phút trước`;
   const hr = Math.floor(min / 60);
-  if (hr < 24) return `${hr}h trước`;
-  return `${Math.floor(hr / 24)}d trước`;
+  if (hr < 24) return `${hr} giờ trước`;
+  const day = Math.floor(hr / 24);
+  return `${day} ngày trước`;
 }

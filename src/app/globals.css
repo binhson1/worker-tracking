@@ -6,7 +6,8 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans-embed), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-sans-embed), "Segoe UI", "Noto Sans", "Helvetica Neue",
+    ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono-embed), ui-monospace, monospace;
   --color-cyan-glow: #22d3ee;
   --color-magenta-glow: #e879f9;

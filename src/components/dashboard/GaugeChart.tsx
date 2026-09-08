@@ -60,7 +60,7 @@ export function GaugeChart({
           </span>
         </div>
       </div>
-      <p className="mt-1 font-mono text-[8px] uppercase tracking-[0.2em] text-slate-400">
+      <p className="mt-1 max-w-[10rem] text-center text-[12px] text-slate-400">
         {label}
       </p>
     </div>

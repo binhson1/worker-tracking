@@ -1,68 +1,118 @@
 {
   "type": "frame",
   "camera_id": "camera_1",
-  "occupancy": 2,
+  "occupancy": 4,
   "coordinate_frame": "world",
   "pose_position": {
-    "1": [1.0764788014866258, 0.0, 0.05881664900405523],
-    "6": [2.544977223706609, 0.0, 1.2820671016764882]
+    "1": [7.295138559765309, 0.0, -0.7012338541906811],
+    "34": [2.580695520270048, 0.0, 1.2641645415245355],
+    "39": [11.00732968226951, 0.0, 2.8860794902264426],
+    "42": [9.943325778951724, 0.0, 5.547207309871381]
   },
   "tracks": {
     "1": {
-      "raw_center": [1323, 1079],
-      "center": [1323, 1079],
-      "bbox": [998, 627, 1648, 1079],
-      "ankles": [null, null],
-      "feet_source": "bbox",
-      "z_cam": 3.504433012465931,
-      "world_point": [1.0764788014866258, 0.0, 0.05881664900405523],
+      "raw_center": [1049, 664],
+      "center": [1049, 664],
+      "bbox": [933, 1, 1200, 721],
+      "ankles": [
+        [1054, 650],
+        [1044, 679]
+      ],
+      "feet_source": "pose",
+      "z_cam": 9.741741219903478,
+      "world_point": [7.295138559765309, 0.0, -0.7012338541906811],
       "camera_point": [
-        1.0927046483099716, 1.4027018768409636, 3.504433012465931
+        0.7784527969198383, 0.9060752001799661, 9.741741219903478
       ]
     },
-    "6": {
-      "raw_center": [1499, 694],
-      "center": [1499, 694],
-      "bbox": [1331, 326, 1668, 694],
+    "34": {
+      "raw_center": [1491, 694],
+      "center": [1491, 694],
+      "bbox": [1299, 320, 1684, 694],
       "ankles": [null, null],
       "feet_source": "bbox",
-      "z_cam": 4.808135331121921,
-      "world_point": [2.544977223706609, 0.0, 1.2820671016764882],
+      "z_cam": 4.845593598997182,
+      "world_point": [2.580695520270048, 0.0, 1.2641645415245355],
       "camera_point": [
-        2.2049157718849433, 0.5564300724229116, 4.808135331121921
+        2.1916612727857907, 0.5606127498912141, 4.845593598997182
+      ]
+    },
+    "39": {
+      "raw_center": [1318, 377],
+      "center": [1318, 377],
+      "bbox": [1207, 122, 1430, 377],
+      "ankles": [null, null],
+      "feet_source": "bbox",
+      "z_cam": 12.977629799924179,
+      "world_point": [11.00732968226951, 0.0, 2.8860794902264426],
+      "camera_point": [
+        4.008726637872069, -1.4904923392779752, 12.977629799924179
+      ]
+    },
+    "42": {
+      "raw_center": [1612, 189],
+      "center": [1612, 189],
+      "bbox": [1544, 0, 1681, 189],
+      "ankles": [null, null],
+      "feet_source": "bbox",
+      "z_cam": 11.605131604659462,
+      "world_point": [9.943325778951724, 0.0, 5.547207309871381],
+      "camera_point": [
+        6.203266404894877, -2.7209188887779003, 11.605131604659462
       ]
     }
   },
   "tasks": {
-    "ppe": {
-      "3": {
+    "detect": {
+      "1": {
         "helmet": null,
-        "gloves": {
-          "left": null,
-          "right": null,
-          "other": []
-        }
+        "gloves": { "left": null, "right": null, "other": [] }
       },
-      "4": {
+      "34": {
         "helmet": null,
-        "gloves": {
-          "left": null,
-          "right": null,
-          "other": []
-        }
+        "gloves": { "left": null, "right": null, "other": [] }
       },
-      "24": {
+      "39": {
+        "helmet": null,
+        "gloves": { "left": null, "right": null, "other": [] }
+      },
+      "42": {
+        "helmet": null,
+        "gloves": { "left": null, "right": null, "other": [] }
+      },
+      "_unknown": {
         "helmet": null,
         "gloves": {
           "left": null,
           "right": null,
-          "other": []
+          "other": [
+            {
+              "detected": true,
+              "name": "no-glove",
+              "part": "tile",
+              "conf": 0.7034115791320801,
+              "bbox": [1172, 338, 1245, 423],
+              "track_id": null,
+              "anchor": [1208, 380],
+              "colors": [
+                { "hex": "#D89D6D", "ratio": 1.0, "rgb": [216, 157, 109] }
+              ],
+              "ignored": false,
+              "ignore_reason": null
+            }
+          ]
         }
       }
+    },
+    "detect_meta": {
+      "detect_mode": "pseudo",
+      "crop_mode": "tiles",
+      "targets": ["glove", "helmet"],
+      "source_task": "detect"
     }
   },
   "task_status": [
-    "ppe: segment: 8 masks | persons=3 track=[3,24,4] | No-Gloves:0.86, No-Gloves:0.84, No-Helmet:0.79, No-Helmet:0.75, No-Helmet:0.70, No-Gloves:0.70",
-    "crossing_line: count=0 in=0 out=0 persons=2"
+    "crossing_line: count=2 in=6 out=4 persons=4",
+    "detect: detect: 2 boxes | persons=4 track=[1,34,39,42] | tiles=8 overlaps=16 | #None/tile:no-glove:0.70, #1/tile:no-helmet:0.34 | color tile:#D89D6D, #1/tile:#1F1F1F"
   ]
 }

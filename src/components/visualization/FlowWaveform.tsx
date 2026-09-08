@@ -5,6 +5,7 @@ import { RoundedBox, Text } from "@react-three/drei";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { HOLO } from "./constants";
+import { FONT_VI } from "@/lib/fonts-3d";
 import type { HourlyMetric } from "@/types";
 
 interface FlowWaveformProps {
@@ -109,6 +110,7 @@ export function FlowWaveform({ hourly }: FlowWaveformProps) {
         position={[-3.2, 0.1, -1.05]}
         rotation={[-Math.PI / 2, 0, 0]}
         fontSize={0.16}
+        font={FONT_VI}
         color="#a5f3fc"
         anchorX="left"
       >
